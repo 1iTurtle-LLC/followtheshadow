@@ -39,55 +39,55 @@ function buildShareUrl() {
   return parts.length ? base + '#' + parts.join('&') : base;
 }
 
+/* Plain "Label: value" lines, no tabs: mail and message apps use proportional
+   type, where tabbed columns do not line up (user, 2026-12-29). */
 function buildShareText() {
   var e = selectedEntry;
   var typeLabel = typeName((e.eclipse_type || 'P')[0]);
   var coords = parseCoords();
-  var T = '\t';
   var lines = [];
 
   lines.push(fmtDate(e) + ' \u2014 ' + typeLabel + ' Solar Eclipse');
   lines.push('');
   lines.push('Greatest Eclipse:');
-  if (e.ge[0] > 0)                     lines.push(T + 'Duration:' + T  + fmtDur(e.ge[0]));
+  if (e.ge[0] > 0) lines.push('Duration: ' + fmtDur(e.ge[0]));
   /* td_ge is Dynamical Time (TD); UT = TD − ΔT, from the record Details has
      loaded for this eclipse (details.js geUT). Without that record, label it
      TD rather than call it UT. */
   var rec = (typeof _currentRec !== 'undefined' && _currentRec && sameDate(_currentRec, e)) ? _currentRec : null;
-  if (e.td_ge) lines.push(T + 'Time:' + T + T + (rec
+  if (e.td_ge) lines.push('Time: ' + (rec
       ? (function (h) {
           var off = Math.floor(h / 24);
           return fmtUT(h) + ' UT' + (off < 0 ? ' (previous day)' : off > 0 ? ' (next day)' : '');
         })(geUT(e, rec.dt))
       : e.td_ge + ' TD'));
-  lines.push(T + 'Location:' + T  + coordStr(e.ge[1], e.ge[2]));
-  if (e.magnitude != null)             lines.push(T + 'Magnitude:' + T + e.magnitude.toFixed(4));
+  lines.push('Location: ' + coordStr(e.ge[1], e.ge[2]));
+  if (e.magnitude != null) lines.push('Magnitude: ' + e.magnitude.toFixed(4));
   if (gdShown(e)) {
     lines.push('');
     lines.push('Greatest Duration:');
-    lines.push(T + 'Duration:' + T + fmtDur(e.gd[0]));
-    lines.push(T + 'Location:' + T + coordStr(e.gd[1], e.gd[2]));
+    lines.push('Duration: ' + fmtDur(e.gd[0]));
+    lines.push('Location: ' + coordStr(e.gd[1], e.gd[2]));
   }
-  if (e.path_width)                  { lines.push(''); lines.push('Path width:' + T + T + e.path_width.toFixed(0) + ' km'); }
+  if (e.path_width)                  { lines.push(''); lines.push('Path width: ' + e.path_width.toFixed(0) + ' km'); }
 
   if (coords && localResult && localResult.visible) {
     var r = localResult;
+    var mid = r.type[0].toUpperCase() === 'A' ? 'annular' : 'total';
     lines.push('');
     lines.push('At ' + coordStr(coords.lat, coords.lon) + ':');
-    lines.push(T + 'Type:' + T + T        + typeName(r.type[0].toUpperCase()));
-    lines.push(T + 'Magnitude:' + T       + r.mag.toFixed(4));
-    lines.push(T + 'Obscuration:' + T     + r.osc.toFixed(1) + '%');
-    if (r.C1) lines.push(T + 'C1 partial:' + T + fmtUT(r.C1.ut) + ' UT');
-    if (r.C2) lines.push(T + 'C2 total:' + T + T + fmtUT(r.C2.ut) + ' UT');
-              lines.push(T + 'Maximum:' + T + T   + fmtUT(r.tMax)  + ' UT');
-    if (r.C3) lines.push(T + 'C3 total:' + T + T + fmtUT(r.C3.ut) + ' UT');
-    if (r.C4) lines.push(T + 'C4 partial:' + T   + fmtUT(r.C4.ut) + ' UT');
+    lines.push('Type: ' + typeName(r.type[0].toUpperCase()));
+    lines.push('Magnitude: ' + r.mag.toFixed(4));
+    lines.push('Obscuration: ' + r.osc.toFixed(1) + '%');
+    if (r.C1 && r.C1.ut != null) lines.push('C1 partial: ' + fmtUT(r.C1.ut) + ' UT');
+    if (r.C2 && r.C2.ut != null) lines.push('C2 ' + mid + ': ' + fmtUT(r.C2.ut) + ' UT');
+    lines.push('Maximum: ' + fmtUT(r.tMax)  + ' UT');
+    if (r.C3 && r.C3.ut != null) lines.push('C3 ' + mid + ': ' + fmtUT(r.C3.ut) + ' UT');
+    if (r.C4 && r.C4.ut != null) lines.push('C4 partial: ' + fmtUT(r.C4.ut) + ' UT');
   }
 
   lines.push('');
   lines.push(buildShareUrl());
-  lines.push('');
-  lines.push('followtheshadow.com');
   return lines.join('\n');
 }
 
