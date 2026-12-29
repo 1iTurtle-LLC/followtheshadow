@@ -118,7 +118,6 @@ PURPOSES = {
     'tools/checks/test_imagery.js': "Satellite-photo wiring, against a fake map.",
     'tools/checks/test_paths.js': "Paths computed on the device, and their caches.",
     'tools/checks/test_picker.js': "The basemap picker's click logic.",
-    'tools/checks/test_satellite.js': "Live-cloud decoding, without a map or network.",
     'tools/checks/test_search_types.js': "What eclipse-type words mean in a search.",
     'tools/checks/test_starmap.js': "Planet and star positions for the sky diagram.",
     'tools/checks/test_sw.js': "The service worker's caching rules.",
