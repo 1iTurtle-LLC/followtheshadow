@@ -153,7 +153,7 @@ const BRANDING = ['.app-header::before', '.app-title'];   // deliberate exceptio
 // divider, made gold deliberately (§11.9).
 const GLYPHS = ['.instructions-ornament',
   // the historic-eclipse temple mark: a link icon, not words (js/historic.js)
-  '.hist-link', '.hist-badge svg'];
+  '.hist-link', '.hist-badge svg', '.map-status-story svg, .hist-line svg'];
 // .pill-loc marks the pill for the CURRENT location — a selected state whose
 // class name doesn't say so.
 const SELECTED = /(\.active|\.selected|\.saved|\.on|\.pill-loc|aria-pressed="true")/;

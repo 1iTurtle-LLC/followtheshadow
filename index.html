@@ -84,8 +84,8 @@
        would replace the tiny silhouette. Version-stamped because sw.js is
        cache-first with ignoreSearch. (The 512 link used to name
        icons/mark-dark-512.png, which never existed.) -->
-  <link rel="icon" href="icons/favicon.ico?v=2026-12-29aca" sizes="16x16 32x32 48x48">
-  <link rel="icon" type="image/png" href="icons/favicon-512.png?v=2026-12-29aca" sizes="512x512">
+  <link rel="icon" href="icons/favicon.ico?v=2026-12-29acb" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" href="icons/favicon-512.png?v=2026-12-29acb" sizes="512x512">
   <!-- Launch images. iOS ignores any apple-touch-startup-image whose pixel
        size does not match the device exactly, hence one tag per device per
        orientation. Files are in icons/splash/ — see the README there.
@@ -167,7 +167,7 @@
   </script>
     <script src="./js/tz_lookup.js"></script>
 
-  <link rel="stylesheet" href="css/app.css?v=2026-12-29aca">
+  <link rel="stylesheet" href="css/app.css?v=2026-12-29acb">
 </head>
 <body>
 
@@ -632,7 +632,7 @@
 
       <div class="settings-section">
         <div class="about-text">
-          <p>My name is Guy, and I have been following eclipses since a fateful camping trip back in <a href="#e=9495&amp;q=1994%20annular%20(39.48110%2C%20-88.68215)">May 1994</a>. We all sat in a circle with drums between our knees, silver glasses on our faces, grinning like fools and staring upwards at the ring of fire. That kind of sealed the deal, and certainly changed my life. Six months later would find me on a <a href="#e=9496&amp;q=1994%20(-19.61000%2C%20-65.75000)">hilltop</a> outside Potosi, Bolivia, and since then, I have always had a direction &mdash; an endless series of predictable glorious events &mdash; to pursue: across mountains, jungles, and deserts, to the very farthest corners of the globe.</p>
+          <p>My name is Guy, and I have been following eclipses since a fateful camping trip back in <a data-map href="#e=9495&amp;q=1994%20annular%20(39.48110%2C%20-88.68215)">May 1994</a>. We all sat in a circle with drums between our knees, silver glasses on our faces, grinning like fools and staring upwards at the ring of fire. That kind of sealed the deal, and certainly changed my life. Six months later would find me on a <a data-map href="#e=9496&amp;q=1994%20(-19.61000%2C%20-65.75000)">hilltop</a> outside Potosi, Bolivia, and since then, I have always had a direction &mdash; an endless series of predictable glorious events &mdash; to pursue: across mountains, jungles, and deserts, to the very farthest corners of the globe.</p>
           <p>Here&rsquo;s a <a href="poem.html" target="_blank" rel="noopener">poem</a> I wrote, in the Borneo jungles, in 1995.</p>
           <p>Although there are many eclipse-adventure-planning tools out there (Thank you, Mr. Espenak! Merci, M. Jubier!), I still missed certain features: search-by-date (<em>all the eclipses on your <a href="#e=10213&amp;q=jun%2028">birthday</a></em>), search-by-location (<em>what, <a href="#e=6927&amp;q=ouagadougou%20total%20900-1900">Ouagadougou</a> went 894 years without a TSE&#8253;</em>), search-by-vibe (<em>was there a total eclipse right near but not in <a href="#e=9408&amp;q=1950-1960%20total%20%3E50%25%20oslo">Oslo</a> sometime in the 50s?</em>), historical <a href="#e=9578&amp;q=2031%20(-2.31669%2C%20-119.53690)&amp;cloud=avg">cloud</a> data overlays (<em>did he just use the C-word?</em>), <a href="#e=9450&amp;q=1973%20(19.14861%2C%204.38017)&amp;dur=7">duration banding</a> (<em>we are in the zone!</em>), <a href="#e=9422&amp;q=1961%20(44.38750%2C%206.60780)&amp;shadow=12">shadow-mapping</a> from local topographies (<em>d&rsquo;oh that Alp is in the way!</em>), and offline map caching for in-the-field use. Also, none of the existing software reveals its source code, or explains how eclipse math works and how these maps are calculated. This app tries to cover all the bases in one convenient package, to share the fun, and to help plan syzygystic adventures more efficiently. I also learned a <em>ton</em> about Besselian geometry while making it, which is always so much fun.</p>
           <p>Every solar eclipse to 2050 also has <a href="eclipses/index.html" target="_blank" rel="noopener">a page of its own</a>: path, local times city by city, and cloud odds.</p>
@@ -656,18 +656,18 @@
 
 
 <!-- search-parser.js provides parseSearch(), applyFilter(), filterToString() -->
-<script src="js/search-countries.js?v=2026-12-29aca"></script>
-<script src="js/search-parser.js?v=2026-12-29aca"></script>
+<script src="js/search-countries.js?v=2026-12-29acb"></script>
+<script src="js/search-parser.js?v=2026-12-29acb"></script>
 
 <!-- eclipse.js provides computeEclipse(), fundamentalArgs(), sunAltAz(), findMaximum() -->
-<script src="js/eclipse.js?v=2026-12-29aca"></script>
+<script src="js/eclipse.js?v=2026-12-29acb"></script>
 
 <!-- starmap.js provides Starmap.skyAt() — planets and bright stars for the Sky Tracker's
      totality view. Optional: details.js degrades to the plain track without it. -->
-<script src="js/starmap.js?v=2026-12-29aca"></script>
+<script src="js/starmap.js?v=2026-12-29acb"></script>
 
 <!-- starmap-ui.js draws the sun-track diagram (rendering only). -->
-<script src="js/starmap-ui.js?v=2026-12-29aca"></script>
+<script src="js/starmap-ui.js?v=2026-12-29acb"></script>
 
 <!-- ── App configuration ──────────────────────────────────────────────────
      Single source of truth for BUILD. The <meta> and build stamp auto-populate from it.
@@ -776,13 +776,13 @@ window.scFlagFreshDetails = function () {
 };
 
 var DATA_BASE = './data';
-var BUILD     = '2026-12-29aca';   /* ← THE single source. Everything below follows it. */
+var BUILD     = '2026-12-29acb';   /* ← THE single source. Everything below follows it. */
 
 /* Propagate BUILD so it never has to be typed twice. The <meta name="build"> and
    every element with [data-build-stamp] are filled from this one constant, so a
    build bump means editing this line alone. (The ?v= on the external script
    tags still cache-bust independently, but under the service worker the cache
-   name — keyed to BUILD via sw.js?v=2026-12-29aca — already busts them on every bump.) */
+   name — keyed to BUILD via sw.js?v=2026-12-29acb — already busts them on every bump.) */
 (function () {
   var m = document.querySelector('meta[name="build"]');
   if (m) m.content = BUILD;
@@ -821,31 +821,31 @@ if ('serviceWorker' in navigator) {
   addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=' + BUILD, { updateViaCache: 'none' }));
 }
 </script>
-<script src="js/format.js?v=2026-12-29aca"></script>
-<script src="js/state.js?v=2026-12-29aca"></script>
-  <script src="js/pathgen.js?v=2026-12-29aca"></script>
-  <script src="js/paths.js?v=2026-12-29aca"></script>
-<script src="js/search-cities.js?v=2026-12-29aca"></script>
-<script src="js/tabs.js?v=2026-12-29aca"></script>
-<script src="js/search-ui.js?v=2026-12-29aca"></script>
-<script src="js/search-list.js?v=2026-12-29aca"></script>
-<script src="js/historic.js?v=2026-12-29aca"></script>
-<script src="js/local.js?v=2026-12-29aca"></script>
-<script src="js/details.js?v=2026-12-29aca"></script>
-<script src="js/url.js?v=2026-12-29aca"></script>
-<script src="js/map.js?v=2026-12-29aca"></script>
-<script src="js/shadow-layer.js?v=2026-12-29aca"></script>
-<script src="js/shadow-ui.js?v=2026-12-29aca"></script>
-<script src="js/cloud-average.js?v=2026-12-29aca"></script>
-<script src="js/cloud-photo.js?v=2026-12-29aca"></script>
-<script src="js/cloud-ui.js?v=2026-12-29aca"></script>
-<script src="js/favorability.js?v=2026-12-29aca"></script>
-<script src="js/favorability-ui.js?v=2026-12-29aca"></script>
-<script src="js/duration-ui.js?v=2026-12-29aca"></script>
-<script src="js/tshirt.js?v=2026-12-29aca"></script>
-<script src="js/userlog.js?v=2026-12-29aca"></script>
-<script src="js/share.js?v=2026-12-29aca"></script>
-<script src="js/kmz.js?v=2026-12-29aca"></script>
-<script src="js/init.js?v=2026-12-29aca"></script>
+<script src="js/format.js?v=2026-12-29acb"></script>
+<script src="js/state.js?v=2026-12-29acb"></script>
+  <script src="js/pathgen.js?v=2026-12-29acb"></script>
+  <script src="js/paths.js?v=2026-12-29acb"></script>
+<script src="js/search-cities.js?v=2026-12-29acb"></script>
+<script src="js/tabs.js?v=2026-12-29acb"></script>
+<script src="js/search-ui.js?v=2026-12-29acb"></script>
+<script src="js/search-list.js?v=2026-12-29acb"></script>
+<script src="js/historic.js?v=2026-12-29acb"></script>
+<script src="js/local.js?v=2026-12-29acb"></script>
+<script src="js/details.js?v=2026-12-29acb"></script>
+<script src="js/url.js?v=2026-12-29acb"></script>
+<script src="js/map.js?v=2026-12-29acb"></script>
+<script src="js/shadow-layer.js?v=2026-12-29acb"></script>
+<script src="js/shadow-ui.js?v=2026-12-29acb"></script>
+<script src="js/cloud-average.js?v=2026-12-29acb"></script>
+<script src="js/cloud-photo.js?v=2026-12-29acb"></script>
+<script src="js/cloud-ui.js?v=2026-12-29acb"></script>
+<script src="js/favorability.js?v=2026-12-29acb"></script>
+<script src="js/favorability-ui.js?v=2026-12-29acb"></script>
+<script src="js/duration-ui.js?v=2026-12-29acb"></script>
+<script src="js/tshirt.js?v=2026-12-29acb"></script>
+<script src="js/userlog.js?v=2026-12-29acb"></script>
+<script src="js/share.js?v=2026-12-29acb"></script>
+<script src="js/kmz.js?v=2026-12-29acb"></script>
+<script src="js/init.js?v=2026-12-29acb"></script>
 </body>
 </html>

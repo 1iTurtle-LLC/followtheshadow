@@ -2789,7 +2789,8 @@
 
 /* ── Historic eclipses (js/historic.js) ──────────────────────────────────
    Row icon beside the date, and a desktop-only badge in the map's lower-left
-   corner. Both are links that open a new tab. The temple MARK is gold (a glyph,
+   corner; below 900 px the date label and a line in Details instead.
+   All are links that open a new tab. The temple MARK is gold (a glyph,
    like the instructions ornament — test_hygiene's GLYPHS); words never are, since
    gold text means "selected" in this app. */
 .hist-link {
@@ -2800,7 +2801,24 @@
 .hist-link:hover { opacity: 1; }
 .hist-link svg, .hist-badge svg { width: 1em; height: 1em; flex: none; }
 .hist-badge { display: none; }
+/* Phones and tablets: the date label is the link (.map-status itself lets touches
+   through to the map). ::after makes it easier to hit than it looks. */
+.map-status-story {
+  position: relative; pointer-events: auto; color: inherit; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 0.45em;
+}
+.map-status-story::after { content: ''; position: absolute; top: -0.8rem; bottom: -0.8rem; left: -0.9rem; right: -0.9rem; }
+.map-status-story svg, .hist-line svg { width: 1.1em; height: 1.1em; flex: none; color: var(--gold); }
+.hist-line {
+  display: flex; align-items: center; gap: 0.55em;
+  margin-top: 0.9rem; padding: 0.35rem 0;
+  font-family: var(--mono); font-size: 0.8rem; line-height: 1.35;
+  color: var(--text); text-decoration: none;
+}
 @media (min-width: 900px) {
+  /* The badge says it here. */
+  .hist-line, .map-status-story svg { display: none; }
+  .map-status-story { pointer-events: none; }
   .hist-badge:not([hidden]) {
     display: inline-flex; align-items: center; gap: 0.45em;
     position: absolute; left: 0.85rem; bottom: 0.85rem; z-index: 5;

@@ -1476,7 +1476,9 @@ function _renderMapStatus() {
   }
   el._spinFor = null;
   el.classList.remove('map-status-spin');
-  el.textContent = text; el.style.display = 'block';
+  var story = !_mapStatusTransient && typeof historicPill === 'function' && historicPill(selectedEntry, text);
+  if (story) el.innerHTML = story; else el.textContent = text;
+  el.style.display = 'block';
 }
 
 function updateMapState() {

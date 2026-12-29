@@ -28,6 +28,9 @@
    their row in the search list and, on desktop, a small badge in the map's
    lower-left corner. The story itself is left to the historians — every link
    opens in a NEW TAB, so the app stays exactly where it is.
+   On a phone or tablet (user, 2026-12-29) the map has no room for the badge, so
+   the date label itself becomes the link, with the mark in front of the date, and
+   the words are a line under the title in Details.
 
    The list lives in data/historic.json, hand-edited (one line per eclipse,
    keyed by catalogue number). Loaded once, after the catalogue; nothing waits
@@ -63,6 +66,23 @@ function historicIcon(e) {
        + ' onclick="event.stopPropagation()">' + HIST_SVG + '</a>';
 }
 
+/* The date label on the map, as a link to the story: null for any other eclipse. */
+function historicPill(e, text) {
+  var h = historicFor(e);
+  if (!h) return null;
+  return '<a class="map-status-story" href="' + _histEsc(h.url) + '" target="_blank" rel="noopener"'
+       + ' aria-label="' + _histEsc(text + '. ' + h.label) + ' (opens a new tab)">' + HIST_SVG
+       + '<span>' + _histEsc(text) + '</span></a>';
+}
+
+/* The line under the title in Details. */
+function historicLine(e) {
+  var h = historicFor(e);
+  if (!h) return '';
+  return '<a class="hist-line" href="' + _histEsc(h.url) + '" target="_blank" rel="noopener">' + HIST_SVG
+       + '<span>' + _histEsc(h.label) + '</span><span aria-hidden="true">\u2197</span></a>';
+}
+
 /* Desktop badge in the map's lower-left corner (CSS hides it on phones). */
 function updateHistBadge() {
   var el = document.getElementById('hist-badge');
@@ -85,5 +105,9 @@ fetch(DATA_BASE + '/historic.json?v=' + BUILD)
     _historic = map;
     if (typeof renderList === 'function' && typeof eclipseIndex !== 'undefined' && eclipseIndex.length) renderList();
     updateHistBadge();
+    if (typeof selectedEntry !== 'undefined' && historicFor(selectedEntry)) {
+      if (typeof _renderMapStatus === 'function') _renderMapStatus();
+      if (typeof renderData === 'function') renderData();
+    }
   })
   .catch(function (err) { console.warn('historic.json:', err); });

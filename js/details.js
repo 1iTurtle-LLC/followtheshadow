@@ -210,6 +210,7 @@ function renderData(rec, _tz, _lat, _lon) {
        +   (typeof scLogSaveButtonHtml === 'function' ? scLogSaveButtonHtml() : '')
        + '</span>'
        + '</div>'
+       + (typeof historicLine === 'function' ? historicLine(selectedEntry) : '')
 
        + '<div class="detail-section-h">Local Circumstances</div>'
        + (locLine ? '<div class="detail-subloc">@ ' + locLine + '</div>' : '');

@@ -291,7 +291,9 @@ document.addEventListener('click', function (ev) {
      search tab would hide the very thing the link turned on. Desktop keeps the sidebar
      on Search either way — the map is always visible there. */
   var href  = a.getAttribute('href');
-  var toMap = href.indexOf('cloud=') >= 0 || href.indexOf('shadow=') >= 0 ||
+  /* `data-map`: a link about a PLACE (May 1994, the hilltop) goes to the map too, where
+     its pin and path are (user, 2026-12-29). */
+  var toMap = a.hasAttribute('data-map') || href.indexOf('cloud=') >= 0 || href.indexOf('shadow=') >= 0 ||
               href.indexOf('dur=') >= 0;
   setTimeout(function () {
     if (typeof switchTab === 'function') switchTab(toMap ? 'map' : 'search');
