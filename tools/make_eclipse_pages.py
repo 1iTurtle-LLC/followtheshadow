@@ -219,7 +219,7 @@ def eclipse_page(e, prev, nxt):
                      + f'<td>{c["time"]} <small>{c["tz"]}</small>{day(c["day"])}</td><td>{c["alt"]}&deg;</td></tr>')
         p.append('</table></div>')
         more = f" The {IN_PATH} largest of the {len(path)} cities in the path that the app lists, in the order the shadow reaches them." if len(path) > IN_PATH else ''
-        p.append(f'<p class="note">Durations are for the city centre at sea level.{more}</p>')
+        p.append(f'<p class="note">Durations are for the city center at sea level.{more}</p>')
         best = max((c for c in shown if c['clear'] is not None), key=lambda c: c['clear'], default=None)
         if best and len(shown) > 1:
             p.append(f'<p>Of these, {E(best["name"])} has historically had the clearest sky at eclipse hour: {best["clear"]}%.</p>')
