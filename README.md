@@ -85,6 +85,8 @@ It refuses to run from the web, and downloads about 2 MB a day.
   offer its source to the people who use it.
 - **Our derived data** (country lists, cloud climatology, and other files we generate):
   CC BY-SA 4.0.
+- **The poem** (`poem.html`): © 1995 Guy Alyosha Mordecai Petzall XLVII. All rights reserved; it is not covered
+  by the licenses above.
 - **Third-party parts keep their own licenses:** `vendor/` (MapLibre GL JS, deck.gl),
   `fonts/` (SIL Open Font License, see `fonts/OFL.txt`), `js/tz_lookup.js` (CC0).
 
