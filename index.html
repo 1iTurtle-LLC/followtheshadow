@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<!-- =======================================================================
+ *           #############..........           followtheshadow
+ *        ###################.........
+ *       #####################.........        index.html
+ *      #######################.........       The app: page structure,
+ *     #########################.........      panels, and the single BUILD
+ *     #########################.........      stamp.
+ *     #########################.........
+ *      #######################.........       Copyright (C) 2026
+ *       #####################.........        1iTurtle LLC
+ *        ###################.........         followtheshadow.com
+ *           #############..........
+ *
+ *  SPDX-License-Identifier: AGPL-3.0-or-later   (full text: LICENSE)
+ * =======================================================================
+ *  Source:   github.com/1iTurtle-LLC/followtheshadow
+ *  Contact:  app@followtheshadow.com
+ *  EYE SAFETY: Never look at the Sun with the naked eye, or through
+ *  binoculars, a camera, or a telescope, without a certified solar
+ *  filter. Use ISO 12312-2 eclipse glasses, except during totality
+ *  itself.
+ *  NO WARRANTY: provided "as is", just for fun, without warranty of any
+ *  kind; accuracy of times, paths and weather is not guaranteed. Use at
+ *  your own risk.
+ * ======================================================================= -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="build" content="">   <!-- filled from BUILD at runtime -->
+  <title>followtheshadow: solar eclipse maps, times and cloud odds</title>
+  <style>
+    @font-face { font-family:'Cormorant Garamond'; font-weight:300; font-style:normal;
+      src: url('./fonts/CormorantGaramond-Light.woff2') format('woff2'); }
+    @font-face { font-family:'JetBrains Mono'; font-weight:400; font-style:normal;
+      src: url('./fonts/JetBrainsMono-Regular.woff2') format('woff2'); }
+    @font-face { font-family:'JetBrains Mono'; font-weight:700; font-style:normal;
+      src: url('./fonts/JetBrainsMono-Bold.woff2') format('woff2'); }
+    @font-face { font-family:'JetBrains Mono'; font-weight:800; font-style:normal;
+      src: url('./fonts/JetBrainsMono-ExtraBold.woff2') format('woff2'); }
+  </style>
+  <link href="vendor/maplibre-gl-5.5.0.css" rel="stylesheet">
+  <link rel="manifest" href="manifest.webmanifest">
+  <!-- iOS home-screen ICON. iOS 16.4+ reads it from the manifest, but older iOS
+       (the user's iPad, Safari 14) reads ONLY apple-touch-icon, and with none
+       draws the title's first letter, an "F" (2026-11-18). Same picture as the
+       manifest's, 180 px, opaque (iOS fills transparency with black). -->
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <!-- iOS home-screen behaviour. The
+       SPLASH does not — apple-touch-startup-image is the only route, and iOS
+       ignores any image whose pixel size doesn't match the device exactly,
+       which is why there is one tag per device per orientation.
+       Missing sizes simply fall back to the manifest background_color, so an
+       incomplete set degrades quietly rather than breaking. -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="followtheshadow">
+  <!-- Link previews (messaging apps, social sites). Their robots do not run
+       JavaScript and never see the #e=… part of a share link. index.php fills in
+       the eclipse's own title from the ?e=N that pushState/share also write;
+       without ?e (or opened as plain index.html) every link gets this card.
+       index.php swaps these tags by EXACT TEXT — test_hygiene guards that.
+       Image: icons/og-image.png, 1200x630, the logo + wordmark. Absolute URLs are
+       required by the Open Graph standard. -->
+  <meta name="description" content="Plan where to stand for a solar eclipse: every solar eclipse from 2000 BCE to 3000 CE on a 3D globe, with local times, cloud history and terrain shadows.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="followtheshadow">
+  <meta property="og:title" content="followtheshadow">
+  <meta property="og:description" content="Plan where to stand for a solar eclipse: every solar eclipse from 2000 BCE to 3000 CE on a 3D globe, with local times, cloud history and terrain shadows.">
+  <meta property="og:url" content="https://followtheshadow.com/">
+  <meta property="og:image" content="https://followtheshadow.com/icons/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The followtheshadow logo: a solar corona around the dark Moon.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Favicon (2026-09-27): drawn from the logo (icons/mark.png), white on black,
+       one drawing PER SIZE rather than one image scaled (a scaled-down logo is a
+       grey smear): 16 px and 32 px are the corona's silhouette with the Moon disc
+       (32 is what a Retina tab shows, and rays are illegible there); 48 px is
+       icons/mark-64.png (a 48 px drawing despite its name); the 512 PNG is the full
+       logo. NO SVG favicon on purpose: browsers prefer an SVG at every size, which
+       would replace the tiny silhouette. Version-stamped because sw.js is
+       cache-first with ignoreSearch. (The 512 link used to name
+       icons/mark-dark-512.png, which never existed.) -->
+  <link rel="icon" href="icons/favicon.ico?v=2026-12-29abz" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" href="icons/favicon-512.png?v=2026-12-29abz" sizes="512x512">
+  <!-- Launch images. iOS ignores any apple-touch-startup-image whose pixel
+       size does not match the device exactly, hence one tag per device per
+       orientation. Files are in icons/splash/ — see the README there.
+       A device not listed falls back to the manifest background_color
+       (#0b0e14), which matches the app. -->
+  <link rel="apple-touch-startup-image" href="icons/splash/1290x2796.png"
+        media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash/2796x1290.png"
+        media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="icons/splash/1179x2556.png"
+        media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash/2556x1179.png"
+        media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="icons/splash/1284x2778.png"
+        media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash/2778x1284.png"
+        media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="icons/splash/1170x2532.png"
+        media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash/2532x1170.png"
+        media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="icons/splash/1125x2436.png"
+        media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash/2436x1125.png"
+        media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="icons/splash/1242x2688.png"
+        media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash/2688x1242.png"
+        media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="icons/splash/828x1792.png"
+        media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash/1792x828.png"
+        media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="icons/splash/750x1334.png"
+        media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash/1334x750.png"
+        media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="icons/splash/1242x2208.png"
+        media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash/2208x1242.png"
+        media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="icons/splash/2048x2732.png"
+        media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash/2732x2048.png"
+        media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="icons/splash/1668x2388.png"
+        media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash/2388x1668.png"
+        media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="icons/splash/1620x2160.png"
+        media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash/2160x1620.png"
+        media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="icons/splash/1668x2224.png"
+        media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash/2224x1668.png"
+        media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="icons/splash/1536x2048.png"
+        media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash/2048x1536.png"
+        media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+
+  <meta name="theme-color" content="#0b0e14">
+  <script src="vendor/maplibre-gl-csp-5.5.0.js"></script>
+  <!-- deck.gl renders ALL eclipse geometry (PathLayer / SolidPolygonLayer) as a
+       MapboxOverlay on top of MapLibre. Without it the map draws but no paths appear. -->
+  <script src="vendor/deck.min.js"></script>
+  <!-- The bundle exposes the global as `deck`; the map renderer calls `DeckGL`
+       (DeckGL.MapboxOverlay / .PathLayer / .SolidPolygonLayer). Alias the two. -->
+  <script>window.DeckGL = window.DeckGL || window.deck;</script>
+  <!-- CSP build ships its worker separately; MapLibre must be told where it lives
+       BEFORE any map is constructed, or worker creation fails at runtime. -->
+  <script>
+    if (window.maplibregl && maplibregl.setWorkerUrl) {
+      maplibregl.setWorkerUrl('vendor/maplibre-gl-csp-worker-5.5.0.js');
+    } else if (window.maplibregl) {
+      maplibregl.workerUrl = 'vendor/maplibre-gl-csp-worker-5.5.0.js';
+    }
+  </script>
+    <script src="./js/tz_lookup.js"></script>
+
+  <link rel="stylesheet" href="css/app.css?v=2026-12-29abz">
+</head>
+<body>
+
+  <!-- ── Header ──────────────────────────────────────────────────────── -->
+
+  <header class="app-header">
+    <div class="app-title">followtheshadow</div>
+  </header>
+  <!-- 1px indeterminate progress bar: sits on the banner's bottom hairline and crawls
+       whenever any tracked asset fetch is in flight (chunks, paths, basemap). -->
+  <div id="load-bar" class="load-bar" aria-hidden="true"><div class="load-bar-run"></div></div>
+
+
+  <!-- ── Tab bar ─────────────────────────────────────────────────────── -->
+
+  <nav class="tab-bar">
+    <button class="tab-btn"        data-tab="search">🔍<span class="tab-label"> Search</span></button>
+    <button class="tab-btn active" data-tab="map">🌍<span class="tab-label"> Map</span></button>
+    <button class="tab-btn"        data-tab="eclipse"><svg class="tab-icon-svg" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="4"  width="16" height="2.4" rx="1.2"/><rect x="2" y="8.8" width="16" height="2.4" rx="1.2"/><rect x="2" y="13.6" width="16" height="2.4" rx="1.2"/></svg><span class="tab-label"> Details</span></button>
+    <button class="tab-btn"        data-tab="log"><svg class="tab-icon-svg" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6" r="3.4"/><path d="M10 10.8c-3.6 0-6.4 2.2-6.4 5.1v1.3h12.8v-1.3c0-2.9-2.8-5.1-6.4-5.1z"/></svg><span class="tab-label"> Log</span></button>
+    <button class="tab-btn"        data-tab="settings"><svg class="tab-icon-svg" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10 1 a9 9 0 1 0 0.001 0z M10 2.4 a7.6 7.6 0 1 1 -0.001 0z"/><circle cx="10" cy="5.6" r="1.05"/><path d="M8.3 7.9h2.6v5.1h1.5v1.2H7.9v-1.2h1.5V9.1H8.3z"/></svg><span class="tab-label"> Info</span></button>
+  </nav>
+
+
+  <!-- ── Share modal (fixed-position, floats over everything) ─────────── -->
+  <!-- T-shirt map sheet. Built as a REUSABLE pattern (.sheet / .sheet-*) —
+     the three map overlays are queued to use the same one, so the dismissal,
+     backdrop and z-index are settled here once rather than three times. -->
+<div class="sheet" id="tshirt-sheet" role="dialog" aria-modal="true" aria-label="Umbral paths map">
+  <div class="sheet-backdrop" onclick="tsClose()"></div>
+  <div class="sheet-body">
+    <div class="sheet-head">
+      <span class="sheet-title">Umbral paths</span>
+      <span class="sheet-sub" id="ts-count"></span>
+      <button class="sheet-close" onclick="tsClose()" aria-label="Close">&times;&nbsp;Close</button>
+    </div>
+    <div class="sheet-content" id="tshirt-canvas"></div>
+    <div class="sheet-foot">
+      <select id="ts-proj" onchange="tsRedraw()" aria-label="Projection">
+        <option value="natearth">Natural Earth</option>
+        <option value="equalearth">Equal Earth</option>
+        <option value="sinusoidal">Sinusoidal</option>
+        <option value="plate">Plate Carr&eacute;e</option>
+        <option value="robinson">Robinson</option>
+        <option value="mollweide">Mollweide</option>
+        <option value="winkel">Winkel Tripel</option>
+      </select>
+      <select id="ts-theme" onchange="tsRedraw()" aria-label="Theme">
+        <option value="tshirt">Poster</option>
+        <option value="midnight">Midnight</option>
+        <option value="blueprint">Blueprint</option>
+        <option value="mono">Mono Ink</option>
+        <option value="relief">Relief</option>
+        <option value="greenland">Greenland</option>
+      </select>
+      <select id="ts-centre" onchange="tsRedraw()" aria-label="Centered on">
+        <option value="0">Centered: Greenwich</option>
+        <option value="100">Centered: Asia</option>
+        <option value="-100">Centered: Americas</option>
+        <option value="180">Centered: Pacific</option>
+      </select>
+      <label class="ts-check"><input type="checkbox" id="ts-dates" checked onchange="tsRedraw()"> Dates</label>
+      <label class="ts-check" title="Leave out eclipses you saw only as a partial"><input type="checkbox" id="ts-central" onchange="tsRedraw()"> Central only</label>
+      <button class="btn btn-ghost" onclick="tsExportSVG()">SVG</button>
+      <button class="btn btn-ghost" onclick="tsExportPNG()">PNG</button>
+    </div>
+  </div>
+</div>
+
+<div class="share-modal-backdrop" id="share-modal-backdrop">
+    <div class="share-modal">
+      <div class="share-modal-header">
+        <span class="share-modal-title">Share Eclipse</span>
+        <button class="share-modal-close" aria-label="Close" onclick="document.getElementById('share-modal-backdrop').classList.remove('open')">&times;</button>
+      </div>
+      <textarea id="share-text" readonly spellcheck="false"></textarea>
+      <div class="share-modal-btns">
+        <button class="btn btn-ghost" onclick="document.getElementById('share-modal-backdrop').classList.remove('open')">Close</button>
+        <button class="btn btn-primary" id="share-copy-btn" onclick="copyShareText()">Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Tab panels ──────────────────────────────────────────────────── -->
+
+  <div class="tab-content">
+
+
+    <!-- ── Map tab ────────────────────────────────────────── -->
+
+    <div class="tab-panel active" id="tab-map">
+            <div id="map"></div>
+
+      <!-- Floating overlay: shows eclipse name or "click to set location" -->
+        <div id="map-status" class="map-status"></div>
+        <!-- The first terrain download, centred (user, 2026-12-14). shadow-ui.js. -->
+        <div id="terrain-loading" class="terrain-loading" hidden aria-live="polite"></div>
+        <!-- Shown by map.js showMapFailed when the browser has no WebGL. -->
+        <div id="map-failed" class="map-failed" role="alert" hidden>
+          <p>The map can&rsquo;t be drawn: 3D graphics (WebGL) are missing or switched off in this browser.</p>
+          <p>Search and Details still work. Type a place or coordinates in the search box.</p>
+        </div>
+
+      <!-- Click-result popup -->
+      <div class="map-popup" id="map-popup">
+        <button class="map-popup-close" id="map-popup-close" aria-label="Close">&times;</button>
+        <div class="map-popup-title" id="map-popup-date"></div>
+        <div class="map-popup-title" id="map-popup-title"></div>
+        <div class="map-popup-grid" id="map-popup-grid"></div>
+      </div>
+
+      <!-- Overlay toggles — top left of map. Icon-only: a hard-edged half-lit
+           circle (shadows) beside a soft cloud outline reads at a glance, where
+           two words would not. -->
+      <div class="map-overlay-btns">
+        <!-- Order (user, 2026-12-09): duration, cloud, terrain, then favorability,
+             which is built from the other three. -->
+        <!-- Duration bands: a stopwatch (user, 2026-12-03). -->
+        <button id="btn-dur" class="map-overlay-btn" aria-pressed="false"
+                aria-label="Duration bands"
+                title="Bands of equal totality length"><svg class="btn-icon" viewBox="2 2 20 20" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V9.5M10 3.5h4M12 3.5v3M17.6 7.2l1.2-1.2"/></svg></button>
+        <button id="btn-cloud" class="map-overlay-btn" aria-pressed="false"
+                aria-label="Cloud cover"
+                title="Cloud cover"><svg class="btn-icon" viewBox="1 4 22 15" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878"/></svg></button>
+        <button id="btn-shadow" class="map-overlay-btn" aria-pressed="false"
+                aria-label="Terrain shadows"
+                title="Terrain shadows at the selected eclipse"><svg class="btn-icon" viewBox="2 2 20 20" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 5 21 19H12z" fill="currentColor" stroke="none"/><path d="M3 19 12 5l9 14z"/></svg></button>
+        <!-- Favorability. A smiley: the overlay answers "how happy would you be
+             standing here", which no geometric glyph says.
+             &#65038; is VARIATION SELECTOR-15, and it is not decoration. U+263A
+             defaults to COLOUR EMOJI presentation on iOS and Android, which would
+             render a yellow blob beside two monochrome glyphs and ignore the
+             button's colour entirely. VS15 forces the text form. This app is tuned
+             to Chrome + iOS (see the Info panel), so that is not hypothetical. -->
+        <button id="btn-favor" class="map-overlay-btn" aria-pressed="false"
+                aria-label="Best viewing spots"
+                title="Best viewing spots along the central path"><svg class="btn-icon" viewBox="2 2 20 20" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01"/><path d="M15 10h.01"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/></svg></button>
+      </div>
+
+      <!-- Cloud caption strip. Hidden until the overlay is on. Carries the
+           legend, the source credit and the mode switch — where the label that
+           says WHICH dataset you are looking at is itself the control that
+           changes it, so there is only ever one statement of the mode. -->
+      <div id="cloudbar" hidden></div>
+
+      <!-- Favorability caption strip. Same box as the cloud one, and for the same
+           reason: the control that says what you are looking at sits with the
+           legend that explains it. -->
+      <div id="favorbar" hidden></div>
+
+      <!-- Duration-bands caption strip, same box again. -->
+      <div id="durbar" hidden></div>
+
+      <!-- Terrain-shadows caption: one line, like the other overlays' boxes
+           (user, 2026-12-04). Shown by shadow-ui.js while Shadows is on. -->
+      <div id="shadowbar" hidden><div class="cloudbar-info"><div class="cloudbar-note">Terrain shadows. Online only. Scrub the timeline below.</div></div></div>
+
+      <!-- Basemap picker + locate — top right, one row. Live tiles as
+           thumbnails, the way Google does it: the button shows the thing itself
+           rather than a metaphor for it. z5 over the Alps gives mountains,
+           coast and cities, so the three styles are obviously different at a
+           glance.
+           The locate pin sits BESIDE the picker, not inside it: the picker is a
+           segmented control with a mutually-exclusive active state, so a fourth
+           cell within that border would read as a fourth basemap rather than an
+           action. Both are anchored by the flex wrapper, which is what keeps
+           them from stacking on the same coordinates (they previously both used
+           top/right 0.6rem and the picker covered the pin completely). -->
+      <div class="map-right-controls">
+        <div id="basemap-picker" class="basemap-picker"></div>
+        <button id="btn-locate" title="Use my location" aria-label="Use my location">📍</button>
+      </div>
+
+      <!-- Terrain-shadow time scrubber — flush bottom bar; date/time at left,
+           time strip slides past a fixed centre needle -->
+      <div id="shadow-timeline" class="shadow-timeline" hidden>
+        <div class="shadow-readout">
+          <div id="shadow-date" class="shadow-date">&mdash;</div>
+          <div id="shadow-clock" class="shadow-clock">&mdash;</div>
+        </div>
+        <div id="shadow-ruler-wrap" class="shadow-ruler-wrap" tabindex="0" aria-label="Shadow time scrubber">
+          <div id="shadow-ruler" class="shadow-ruler"></div>
+          <div class="shadow-center" aria-hidden="true"></div>
+        </div>
+        <div class="shadow-hint">Zoom in to reveal terrain shadows</div>
+      </div>
+
+      <!-- Historic-eclipse link (desktop only, via CSS): lower-left corner of the
+           map, shown when the selected eclipse is in data/historic.json.
+           Opens in a new tab. After the timeline so CSS can lift it above it. -->
+      <a id="hist-badge" class="hist-badge" target="_blank" rel="noopener" hidden></a>
+
+    </div>
+
+
+    <!-- Drag handle for the sidebar's left edge (desktop only via CSS). A
+         sibling of .sidebar, not a child — .sidebar has overflow:hidden,
+         which would clip a handle straddling its edge. JS in tabs.js. -->
+    <div class="sidebar-resize-handle" id="sidebar-resize-handle" title="Drag to resize"></div>
+
+    <!-- ── Sidebar wrapper (desktop only — mobile lets panels behave as siblings) -->
+    <div class="sidebar">
+
+      <!-- Sub-tab buttons (visible on desktop only via CSS) -->
+      <nav class="sidebar-tabs">
+        <button class="sidebar-tab-btn" data-sidebar-tab="search">🔍 Search</button>
+        <button class="sidebar-tab-btn active" data-sidebar-tab="eclipse"><svg class="tab-icon-svg" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="4"  width="16" height="2.4" rx="1.2"/><rect x="2" y="8.8" width="16" height="2.4" rx="1.2"/><rect x="2" y="13.6" width="16" height="2.4" rx="1.2"/></svg> Details</button>
+        <button class="sidebar-tab-btn" data-sidebar-tab="log"><svg class="tab-icon-svg" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6" r="3.4"/><path d="M10 10.8c-3.6 0-6.4 2.2-6.4 5.1v1.3h12.8v-1.3c0-2.9-2.8-5.1-6.4-5.1z"/></svg> Log</button>
+        <button class="sidebar-tab-btn" data-sidebar-tab="settings"><svg class="tab-icon-svg" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10 1 a9 9 0 1 0 0.001 0z M10 2.4 a7.6 7.6 0 1 1 -0.001 0z"/><circle cx="10" cy="5.6" r="1.05"/><path d="M8.3 7.9h2.6v5.1h1.5v1.2H7.9v-1.2h1.5V9.1H8.3z"/></svg> Info</button>
+      </nav>
+
+
+      <!-- ── Eclipse tab ────────────────────────────────────── -->
+
+      <div class="tab-panel" id="tab-eclipse">
+        <div id="data-panel">
+          <div id="data-inner"></div>
+        </div>
+      </div><!-- #tab-eclipse -->
+
+
+      <!-- ── Search tab ────────────────────────────────────── -->
+
+      <div class="tab-panel" id="tab-search">
+        <div class="panel">
+
+          <div class="search-box">
+            <textarea id="search" rows="2"
+                      placeholder="today+  ·  date  ·  total  ·  s126  ·  paris  ·  chile  ·  (lat, lon)  ·  &gt;47%">today+ total annular hybrid</textarea>
+            <button class="search-clear" id="btn-search-clear" title="Clear search" aria-label="Clear search">&times;</button>
+          </div>
+
+          <div class="pill-row" id="pill-row">
+            <button class="pill" id="pill-today">today+</button>
+            <button class="pill" id="pill-total">Total</button>
+            <button class="pill" id="pill-annular">Annular</button>
+            <button class="pill" id="pill-hybrid">Hybrid</button>
+            <button class="pill" id="pill-partial">Partial</button>
+            <div class="partial-slider-wrap" id="partial-slider-wrap" style="display:none">
+              <input type="range" id="partial-min" min="0" max="99" value="70" step="1">
+              <span class="partial-min-label" id="partial-min-label">&gt;70%</span>
+            </div>
+            <!-- "here": the 📍 button's twin in the pill row (user 2026-11-23); url.js
+                 shows it only once location access is granted. -->
+            <button class="pill" id="pill-here" style="display:none" title="Use my location">here</button>
+            <button class="pill pill-loc" id="pill-loc" style="display:none" title="Clear location filter"></button>
+          </div>
+
+          <div class="scan-bar" id="scan-bar" style="display:none">
+            <div class="scan-progress">
+              <span id="scan-msg">Scanning&hellip;</span>
+              <div class="progress-track"><div class="progress-fill" id="scan-fill"></div></div>
+            </div>
+            <button class="btn btn-ghost" id="btn-scan-cancel">Cancel</button>
+          </div>
+
+          <div class="eclipse-list" id="eclipse-list">
+            <div class="list-status">Loading catalog&hellip;</div>
+          </div>
+          <div id="status-msg"></div>
+
+          <!-- The "Search range" dropdown lived here until 2026-08-29v. It was a
+               DISPLAY filter only — read in one place, skipping no chunks and no
+               computation — so it implied a performance benefit it never had, and
+               its default silently hid eclipses outside 1500–2500 (a location
+               whose only totals are ancient looked like it had none). A year in
+               the search box does the same job explicitly: "1500-2500". -->
+
+        </div><!-- /.panel -->
+      </div><!-- #tab-search -->
+
+
+      <!-- ── User log (saved & seen eclipses) ─────────────────── -->
+
+      <div class="tab-panel" id="tab-log">
+        <div class="panel">
+          <div id="log-list"></div>
+          <div id="log-tools" class="log-tools"></div>
+        </div>
+      </div><!-- #tab-log -->
+
+
+      <!-- ── Info tab ────────────────────────────────────────── -->
+      <!-- Renamed from Settings: almost nothing in it is a setting. The
+           data-tab / id / class hooks all still say "settings" on purpose —
+           renaming those touches tabs.js, url.js and the CSS for no user-
+           visible gain. Only the LABEL changed. -->
+
+      <div class="tab-panel" id="tab-settings">
+
+      <!-- No `open` on any settings group: the panel starts fully collapsed so the
+           four headings are visible at once and the user chooses where to go. -->
+      <details class="settings-group" id="sg-instructions">
+      <summary class="settings-group-header">Instructions</summary>
+
+      <div class="settings-section">
+        <div class="about-text">
+          <p>Choose an eclipse in the Search panel, click a location on the Map panel, see the eclipse&rsquo;s circumstances on the Details panel.</p>
+          <p class="install-note">This site works in-browser, but is optimized for standalone use.
+            <a href="#" id="install-link">Click here to install it on your home screen.</a></p>
+        </div>
+        
+        <div class="instructions-ornament" aria-hidden="true">&#9790;&nbsp;&#9728;&nbsp;&#9789;</div>
+        
+        <div class="about-text">
+          <p class="about-sec">Search</p>
+          <p>Combine any of these, in any order:</p>
+        </div>
+        <dl class="syntax-dl">
+          <div class="syntax-entry">
+            <dt>Today</dt>
+            <dd>today &nbsp; now &nbsp; today+ &nbsp; 1994-now</dd>
+          </div>
+          <div class="syntax-entry">
+            <dt>Year</dt>
+            <dd>2026 &nbsp; 2026&ndash;2030 &nbsp; 1994+ &nbsp; 1994&ndash;<br>
+                after 2100 &nbsp; before 500 &nbsp; 44BC &nbsp; 10BCE&ndash;10CE</dd>
+          </div>
+          <div class="syntax-entry">
+            <dt>Month</dt>
+            <dd>aug &nbsp; august &nbsp; Nov &nbsp; 28</dd>
+          </div>
+          <div class="syntax-entry">
+            <dt>Saros</dt>
+            <dd>saros 126 &nbsp; s126</dd>
+          </div>
+          <div class="syntax-entry">
+            <dt>Type</dt>
+            <dd>total &nbsp; annular &nbsp; hybrid &nbsp; partial<br>
+                <span class="syntax-note">hybrids also appear under <em>total</em> and <em>annular</em></span></dd>
+          </div>
+          <div class="syntax-entry">
+            <dt>Duration</dt>
+            <dd>&gt;2m &nbsp; 2m30s+ &nbsp; &lt;45s &nbsp; 95s&ndash;<br>
+                <span class="syntax-note">totality or annularity, at its longest anywhere</span></dd>
+          </div>
+          <div class="syntax-entry">
+            <dt>Obscuration</dt>
+            <dd>&gt;80 &nbsp; 50+ &nbsp; &lt;30 &nbsp; 95&ndash;</dd>
+          </div>
+          <div class="syntax-entry">
+            <dt>Location</dt>
+            <dd>kinshasa &nbsp; nicaragua<br>
+                (44.858,&nbsp;0.082) &nbsp; (-19.581,&nbsp;-65.747)<br>
+                (51&deg;30&rsquo;26&rdquo;N,&nbsp;0&deg;07&rsquo;40&rdquo;W)</dd>
+          </div>
+        </dl>
+        <div class="about-text" style="margin-top:0.75rem">
+          <p><strong>A location changes how the search behaves.</strong> On its own,
+          <em>total</em> finds eclipses which are total anywhere. Add a place and it only
+          finds eclipses which appear total from that place.</p>
+          <p>Adding an <strong>obscuration</strong> (<em>&gt;30</em>) widens it back to
+          total anywhere, kept only where your location sees at least that partial
+          percentage.</p>
+          <p>Obscuration is the percentage of the Sun&rsquo;s area covered at a selected
+          location (or the maximum anywhere on Earth when a location is not set). For a
+          country it&rsquo;s the best figure inside its borders, to the nearest 5%.</p>
+          <p>The <strong>time in the list</strong> shows the longest totality or
+          annularity anywhere on Earth, when no location is set. But with a location it shows that
+          place&rsquo;s own duration instead, or the percentage of the Sun it sees where
+          it is only partial. A country search shows its longest duration anywhere, and
+          so does a <em>duration</em> search (<em>&gt;2m</em>).</p>
+          <p>A <strong>hybrid</strong> eclipse is partly total and partly annular, so it appears in searches for <em>total</em> and for <em>annular</em> as well as for
+          <em>hybrid</em>. It is always labeled hybrid wherever it appears.</p>
+          <p>Where a city and a country share a name the country wins: <em>panama</em> is
+          the country, <em>panama city</em> the city. Clicking the map
+          replaces all place names with a coordinate.</p>
+          <p>A handful of special eclipses carry a <svg class="inline-icon" viewBox="2 3 20 18" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 9l9-5 9 5z"/><path d="M6 9v8M10 9v8M14 9v8M18 9v8"/><path d="M4 17h16M3 20h18"/></svg> beside their date, a door into their place in history.</p>
+        </div>
+
+        <!-- DETAILS — sits before MAP OVERLAYS: the info panel is what the user
+             reads after picking an eclipse and a place, so it comes before the
+             things that decorate the map. -->
+        <div class="instructions-ornament" aria-hidden="true">&#9790;&nbsp;&#9728;&nbsp;&#9789;</div>
+        <div class="about-text">
+          <p class="about-sec">Details</p>
+          <p>Here you can find all the global info for the selected eclipse. If a location is selected, local circumstances are also displayed here. The contact-time icons show the correct angle of attack, so you know what to look for before 1st contact.</p>
+          <p>The <strong>Sky Tracker</strong> shows the relative positions of the sun and moon as the eclipse progresses, as well as planets and bright stars which might be visible around the eclipse during totality. You can drag the sidebar bigger for a more detailed skymap.</p>
+          <p>In 94 cases, the lunar shadow axis misses the Earth entirely while the cone&rsquo;s edge still clips the limb: there is totality somewhere, but <strong>no central line</strong>. Espenak&rsquo;s <em>central duration</em> is defined on that line, so the canon records zero &mdash; as does Jubier, from the same data. Neither is in error; the quantity doesn&rsquo;t exist. For these rare eclipses, we have computed a <em>Greatest Duration</em> by searching the surface. This is not the same place as <em>Greatest Eclipse</em>: the app computes both for every central eclipse, and shows GD (as an orange ring on the map and in Details) wherever it is longer, or more than 50&nbsp;km away.</p>
+        </div>
+
+        <!-- MAP OVERLAYS — now shown before User Log (swapped 2026-08-23; map
+             overlays are the more immediately useful of the two, being about
+             the map the user is already looking at). The cloud-cover overlay's
+             paragraph landed 2026-08-23 and is below; the note saying it was
+             still to come outlived it by three days. -->
+        <div class="instructions-ornament" aria-hidden="true">&#9790;&nbsp;&#9728;&nbsp;&#9789;</div>
+        <div class="about-text">
+          <p class="about-sec">Map overlays</p>
+          <p>The map&rsquo;s overlay buttons (top left) add <strong>duration bands</strong>, cloud info, terrain shadows, and a <strong>favorability</strong> graph.</p>
+          <p class="about-sub">Duration</p>
+          <p>The <svg class="inline-icon" viewBox="2 2 20 20" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V9.5M10 3.5h4M12 3.5v3M17.6 7.2l1.2-1.2"/></svg> button paints the central path in stripes of equal duration, with the length written along the band edges. The spacing follows the zoom: about a minute at world view, then 30, 10 and 5 seconds, down to 1 second at town scale. Durations assume a smooth lunar edge; the Moon&rsquo;s real mountains and valleys can move them by a second or two.</p>
+
+          <p class="about-sub">Cloud</p>
+          <p>The <svg class="inline-icon" viewBox="1 4 22 15" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878"/></svg> button drapes cloud maps over the globe, in two ways:</p>
+          <p><strong>History</strong> <svg class="inline-icon" viewBox="2 2 20 20" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 3v18h18"/><path d="M20 18v3"/><path d="M16 16v5"/><path d="M12 13v8"/><path d="M8 16v5"/><path d="M3 11c6 0 5 -5 9 -5s3 5 9 5"/></svg> shows what the sky <em>usually</em> does here: climatology, not a forecast, not meteorology. It averages 30 years of cloud records (ERA5, 1991&ndash;2020) for that eclipse&rsquo;s date. Calculated at each point&rsquo;s moment of maximum eclipse, because mornings can be very different from afternoons. It can tell you which end of the path is usually clearer, but not whether it will be clear on the day. For long-term planning.</p>
+          <p>The <strong>Live</strong> button <svg class="inline-icon" viewBox="2 3 20 18" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2"/><path d="M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/></svg> shows the latest &mdash; but not live &mdash; satellite picture of the clouds. Zoomed out, Meteosat&rsquo;s disc comes from a softer feed that runs about 45 minutes behind; zoom in for EUMETSAT&rsquo;s sharper, fresher picture.</p>
+          <p>It is online-only: typically 15&ndash;20 minutes old over Europe and Africa, up to about an hour elsewhere. At night low cloud can look like clear sea. If a satellite is missing, the bar says which, because a gap otherwise reads as clear sky.</p>
+          <p class="about-sub">Terrain shadows</p>
+          <p>To help plan positions with a clear view of the sun (and moon), the map&rsquo;s <svg class="inline-icon" viewBox="2 2 20 20" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 5 21 19H12z" fill="currentColor" stroke="none"/><path d="M3 19 12 5l9 14z"/></svg> button drapes terrain shadows over the globe at the eclipse&rsquo;s greatest moment, with a time-scrubber below to watch them lengthen. It streams elevation data, so it needs a connection &mdash; the button is grayed out when you&rsquo;re offline.</p>
+          <p class="about-sub">Favorability</p>
+          <p>The <svg class="inline-icon" viewBox="2 2 20 20" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01"/><path d="M15 10h.01"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/></svg> button shows the <strong>favorability overlay</strong>, which blends several criteria into a single &ldquo;how good is this spot&rdquo; map.</p>
+          <p>This measurement is tuned subjectively and is per-eclipse. 2033 will almost certainly be cloudy, but there is still a best possible spot.</p>
+          <p>Three criteria: duration, sun altitude, and the average cloudiness, measured at each spot&rsquo;s own local maximum.</p>
+          <div class="about-formula">S = (1&minus;C)<sup>0.60</sup> &times; (T/T<sub>max</sub>)<sup>0.40</sup> &times; (A/7.5)<sup>0.35</sup>
+
+<span class="k">C    </span> cloud fraction
+<span class="k">T    </span> totality length
+<span class="k">Tmax </span> longest totality on path
+<span class="k">A    </span> sun altitude in &deg;, capped at 7.5&deg;</div>
+          <p><em>Whole path</em> keeps the scale fixed wherever you pan; <em>This view</em> restretches to what is on screen, so once you have chosen a country you can still see contrast within it.</p>
+          <p>Zooming in adds terrain shadows: ground where a ridge blocks the sun is painted in dark red &mdash; not a low score but a disqualification. It needs elevation data, so it requires a connection, and it is drawn for the local maximum at the center of your view, which re-centers as you move.</p>
+        </div>
+
+        <!-- USER LOG — was shown first; now second (see the note on the Map
+             overlays block above). The icons are inlined from the same paths
+             as SC_ICON in js/userlog.js; if those change, change these. -->
+        <div class="instructions-ornament" aria-hidden="true">&#9790;&nbsp;&#9728;&nbsp;&#9789;</div>
+        <div class="about-text">
+          <p class="about-sec">User Log</p>
+          <p>The <svg class="inline-icon" viewBox="1.5 2.2 17 16.4" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M10 2.8l2.35 4.76 5.25.76-3.8 3.7.9 5.23L10 14.78l-4.7 2.47.9-5.23-3.8-3.7 5.25-.76z"/></svg> button beside an eclipse&rsquo;s date in the details panel saves it to your log. If you have a location set at the time, it is saved with the eclipse. The button is a simple toggle: press it on an eclipse you have already saved and the eclipse is removed from the log again. It does not change a saved location &mdash; use the pencil in the Log panel for that.</p>
+          <p>Then in the Log panel, you can click the <svg class="inline-icon" viewBox="4.8 2.6 10.4 15" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5.4 3.2V17"/><path d="M5.4 4.4h9.2l-2.1 3.2 2.1 3.2H5.4z"/></svg>&thinsp;/&thinsp;<svg class="inline-icon" viewBox="4.8 2.6 10.4 15" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="currentColor"><path d="M5.4 3.2V17"/><path d="M5.4 4.4h9.2l-2.1 3.2 2.1 3.2H5.4z"/></svg> to mark which eclipses you have seen — the flag fills in once it is set; the <svg class="inline-icon" viewBox="3.4 3 13.6 14.6" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M13.4 3.6l3 3-8.8 8.8L4 17l1.6-3.6z"/></svg> to change an eclipse&rsquo;s saved location to the currently set map pin location; the <svg class="inline-icon" viewBox="3.9 3.2 12.2 14.5" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4.5 6.2h11"/><path d="M8.2 6.2V4.6a.8.8 0 0 1 .8-.8h2a.8.8 0 0 1 .8.8v1.6"/><path d="M6.4 6.2 7.2 16.2a1 1 0 0 0 1 .9h3.6a1 1 0 0 0 1-.9L13.6 6.2"/></svg> to remove the eclipse from the list; or the <svg class="inline-icon" viewBox="3.4 5.6 12.4 8.8" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 10h11.2"/><path d="M11.4 6.2 15.2 10l-3.8 3.8"/></svg> to jump to that eclipse on the map.</p>
+          <p>The log lives locally only &mdash; there is no account and nothing is uploaded. The export button writes it to a file as a backup if the log matters to you.</p>
+        </div>
+
+        <div class="instructions-ornament" aria-hidden="true">&#9790;&nbsp;&#9728;&nbsp;&#9789;</div>
+        <div class="about-text">
+          <p>For much more thorough instructions and information, <a href="followtheshadow-manual.html" target="_blank" id="manual-link">click here</a>.</p>
+        </div>
+      </div>
+
+      </details>
+
+      <details class="settings-group" id="sg-data">
+      <summary class="settings-group-header">Data</summary>
+
+      <div class="settings-section">
+        <div class="top-section-header">Sources</div>
+        <div class="about-text">
+          <p><strong>Eclipses:</strong> Espenak &amp; Meeus, <em>Five Millennium Canon of Solar Eclipses</em> (NASA) &middot; Meeus, <em>Astronomical Algorithms</em> &middot; &Delta;T: USNO; Espenak&ndash;Meeus; Stephenson, Morrison &amp; Hohenkerk.</p>
+          <p><strong>Maps:</strong> Esri &middot; OpenTopoMap &middot; &copy;&nbsp;OpenStreetMap contributors &middot; Made with Natural Earth &middot; Terrain: Mapzen / AWS Terrain Tiles.</p>
+          <p><strong>Clouds:</strong> Contains modified Copernicus Climate Change Service information 2026 (ERA5) &middot; NASA GIBS (GOES, Himawari) &middot; CIRA/RAMMB SLIDER (Himawari and Meteosat GeoColor) &middot; &copy;&nbsp;EUMETSAT 2026.</p>
+          <p><strong>Sky:</strong> Yale Bright Star Catalogue &middot; VSOP87.</p>
+          <p><strong>Software:</strong> MapLibre GL JS &middot; deck.gl &middot; tz-lookup.</p>
+          <p>With extra super special thanks to Fred Espenak.</p>
+          <p><em>Full sources, licenses and notices: see the <a href="followtheshadow-manual.html#data" target="_blank">manual</a>.</em></p>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="top-section-header">Tolerances</div>
+        <p class="about-text tol-note">Every curve is computed to within a few meters of its exact geometric definition &mdash; centerline, umbral and penumbral limits, sunrise/sunset curves and the maximum-on-horizon curve, all ~3 m or better. Between drawn points a line can bow a little further, up to ~10 m.</p>
+        <p class="about-text tol-note">Eclipses before 1900 or after 2050 are subject to variability in &Delta;T.</p>
+        <p class="about-text tol-note">No lunar limb correction is applied.</p>
+        <p class="about-text tol-note">Sky Tracker object positions are good to well under a tenth of a degree across the whole catalog, checked against the Sun&rsquo;s own position as given by the Besselian elements (worst case 23&Prime;).</p>
+      </div>
+
+      </details>
+
+      <details class="settings-group" id="sg-about">
+        <summary class="settings-group-header">About</summary>
+
+      <div class="settings-section">
+        <div class="about-text">
+          <p>My name is Guy, and I have been following eclipses since a fateful camping trip back in <a href="#e=9495&amp;q=1994%20annular%20(39.48110%2C%20-88.68215)">May 1994</a>. We all sat in a circle with drums between our knees, silver glasses on our faces, grinning like fools and staring upwards at the ring of fire. That kind of sealed the deal, and certainly changed my life. Six months later would find me on a <a href="#e=9496&amp;q=1994%20(-19.61000%2C%20-65.75000)">hilltop</a> outside Potosi, Bolivia, and since then, I have always had a direction &mdash; an endless series of predictable glorious events &mdash; to pursue: across mountains, jungles, and deserts, to the very farthest corners of the globe.</p>
+          <p>Here&rsquo;s a <a href="poem.html" target="_blank" rel="noopener">poem</a> I wrote, in the Borneo jungles, in 1995.</p>
+          <p>Although there are many eclipse-adventure-planning tools out there (Thank you, Mr. Espenak! Merci, M. Jubier!), I still missed certain features: search-by-date (<em>all the eclipses on your <a href="#e=10213&amp;q=jun%2028">birthday</a></em>), search-by-location (<em>what, <a href="#e=6927&amp;q=ouagadougou%20total%20900-1900">Ouagadougou</a> went 894 years without a TSE&#8253;</em>), search-by-vibe (<em>was there a total eclipse right near but not in <a href="#e=9408&amp;q=1950-1960%20total%20%3E50%25%20oslo">Oslo</a> sometime in the 50s?</em>), historical <a href="#e=9578&amp;q=2031%20(-2.31669%2C%20-119.53690)&amp;cloud=avg">cloud</a> data overlays (<em>did he just use the C-word?</em>), <a href="#e=9450&amp;q=1973%20(19.14861%2C%204.38017)&amp;dur=7">duration banding</a> (<em>we are in the zone!</em>), <a href="#e=9422&amp;q=1961%20(44.38750%2C%206.60780)&amp;shadow=12">shadow-mapping</a> from local topographies (<em>d&rsquo;oh that Alp is in the way!</em>), and offline map caching for in-the-field use. Also, none of the existing software reveals its source code, or explains how eclipse math works and how these maps are calculated. This app tries to cover all the bases in one convenient package, to share the fun, and to help plan syzygystic adventures more efficiently. I also learned a <em>ton</em> about Besselian geometry while making it, which is always so much fun.</p>
+          <p>Every solar eclipse to 2050 also has <a href="eclipses/index.html" target="_blank" rel="noopener">a page of its own</a>: path, local times city by city, and cloud odds.</p>
+          <p><strong>On a phone, add it to your home screen.</strong> Use your browser&rsquo;s share button and choose &ldquo;Add to Home Screen&rdquo;. Installed, it runs full-screen, keeps its offline data, and behaves like an app rather than a web page &mdash; which is the point, since it is built to work in the field with no signal.</p>
+          <p><strong>Eye safety:</strong> Never look at the Sun with the naked eye, or through binoculars, a camera, or a telescope, without a certified solar filter. Use ISO&nbsp;12312-2 eclipse glasses or shade&nbsp;14 welding glass, except during totality itself.</p>
+          <p>&copy;&nbsp;2026 1iTurtle LLC. Free software under the GNU AGPL v3 (<a href="https://github.com/1iTurtle-LLC/followtheshadow" target="_blank" rel="noopener">source code</a>). This app is for fun only. Though I worked hard to make it accurate, there is no guarantee I got everything right. Check other sources before planning adventures. Tuned to Chrome + iOS and never tested on Android &mdash; if you have any suggestions or find any bugs, <a href="mailto:app@followtheshadow.com">drop me a line</a> &mdash; <strong>and don&rsquo;t stare at the sun!</strong></p>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <p style="font-family:var(--mono);font-size:0.7rem;color:var(--text-dim);padding-bottom:0.5rem" data-build-stamp></p>
+      </div>
+
+      </details>
+
+    </div><!-- #tab-settings -->
+
+    </div><!-- .sidebar -->
+
+  </div><!-- .tab-content -->
+
+
+<!-- search-parser.js provides parseSearch(), applyFilter(), filterToString() -->
+<script src="js/search-countries.js?v=2026-12-29abz"></script>
+<script src="js/search-parser.js?v=2026-12-29abz"></script>
+
+<!-- eclipse.js provides computeEclipse(), fundamentalArgs(), sunAltAz(), findMaximum() -->
+<script src="js/eclipse.js?v=2026-12-29abz"></script>
+
+<!-- starmap.js provides Starmap.skyAt() — planets and bright stars for the Sky Tracker's
+     totality view. Optional: details.js degrades to the plain track without it. -->
+<script src="js/starmap.js?v=2026-12-29abz"></script>
+
+<!-- starmap-ui.js draws the sun-track diagram (rendering only). -->
+<script src="js/starmap-ui.js?v=2026-12-29abz"></script>
+
+<!-- ── App configuration ──────────────────────────────────────────────────
+     Single source of truth for BUILD. The <meta> and build stamp auto-populate from it.
+     Cache-busts all data fetches AND the external JS files below.
+
+     BUMP IT WITH `node tools/set_build.js` — NOT by hand. The ?v= stamps on the
+     stylesheet and the <script src> tags are separate literals, and sw.js serves
+     same-origin files cache-first with ignoreSearch:true, so a BUILD bumped here
+     alone renames the cache while every asset URL still points at the old string
+     and the stale copies keep being served. tools/test_hygiene.js fails if any
+     stamp drifts. -->
+<script>
+'use strict';
+/* ── On-screen error catcher ───────────────────────────────────────────────
+   No Mac debugging available, so surface the REAL failure on the phone itself.
+   Any uncaught error, promise rejection, or WebGL context-loss paints a red
+   panel with the message + stack, instead of Safari's opaque "a problem
+   repeatedly occurred". First thing that runs, so it catches everything after. */
+(function () {
+  function panel() {
+    var d = document.getElementById('err-catcher');
+    if (d) return d;
+    d = document.createElement('div');
+    d.id = 'err-catcher';
+    d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;max-height:55%;overflow:auto;'
+      + 'background:rgba(140,0,0,0.96);color:#fff;font:12px/1.45 -apple-system,monospace;padding:10px 12px;'
+      + 'white-space:pre-wrap;-webkit-user-select:text;user-select:text;box-shadow:0 -2px 12px rgba(0,0,0,0.5)';
+    (document.body || document.documentElement).appendChild(d);
+    return d;
+  }
+  function show(tag, msg) {
+    try {
+      var p = panel();
+      p.textContent += '[' + tag + '] ' + msg + '\n\n';
+      p.scrollTop = p.scrollHeight;
+    } catch (e) {}
+  }
+  window.__scShowError = show;
+  addEventListener('error', function (e) {
+    /* "Script error." with no filename or line is the OPAQUE cross-origin
+       error: the browser refuses to say anything about a script from another
+       origin. It carries zero information and is not from our code. iOS Safari
+       raises one every time its own share sheet is used, which put a red error
+       banner across the app during "Add to Home Screen" — the one moment we
+       most want to look trustworthy. Anything with a filename still reports. */
+    var opaque = (!e.filename || e.filename === '') && !e.lineno
+                 && /^script error/i.test(e.message || '');
+    if (opaque) return;
+    /* A script the BROWSER put into the page reports the page itself, line 1
+       (Brave's wallet, 2026-11-25: "window.ethereum.selectedAddress = undefined"
+       on every load, red banner on a fresh install). Line 1 of our page is the
+       doctype, never code, so such an error is never ours. */
+    var page = location.href.split('#')[0].split('?')[0];
+    if (e.lineno === 1 && e.filename && e.filename.split('#')[0].split('?')[0] === page) return;
+    show('error', (e.message || 'error') + '  @' + (e.filename || '?') + ':' + (e.lineno || '?')
+      + (e.error && e.error.stack ? '\n' + e.error.stack : ''));
+  }, true);
+  addEventListener('unhandledrejection', function (e) {
+    var r = e.reason;
+    /* Safari's stack leaves out the message, so print both when the stack lacks it. */
+    var msg = r && r.message ? String(r.message) : '', st = r && r.stack ? String(r.stack) : '';
+    /* A cancelled download (MapLibre drops tiles you panned away from) is not a
+       fault; some Safari versions let it escape as an unhandled rejection. */
+    if ((r && r.name === 'AbortError') || /^AJAXError: Fetch is aborted \(0\)/.test(msg)) return;
+    show('promise', (st && msg && st.indexOf(msg) === -1 ? msg + '\n' + st : (st || msg)) || String(r));
+  });
+  /* WebGL context loss is the smoking gun for an iOS memory kill — catch it the
+     moment the canvas exists (polls briefly at startup). */
+  var tries = 0;
+  var iv = setInterval(function () {
+    var c = document.querySelector('#map canvas');
+    if (c && !c.__scCtxHooked) {
+      c.__scCtxHooked = true;
+      c.addEventListener('webglcontextlost', function (ev) {
+        show('webgl', 'CONTEXT LOST — the GPU/renderer was killed (almost always iOS memory). '
+          + 'This is the crash, caught. ' + (ev.statusMessage || ''));
+      });
+      c.addEventListener('webglcontextrestored', function () { show('webgl', 'context restored'); });
+      clearInterval(iv);
+    }
+    if (++tries > 100) clearInterval(iv);   /* ~20s */
+  }, 200);
+})();
+
+/* ── Asset loading indicator ──────────────────────────────────────────────
+   A tiny counter any module can bump around a fetch. While >0 the 1px crawlbar
+   under the banner animates, so "loaded but still fetching" is visible.
+   Usage:  scLoading(+1)  … fetch …  scLoading(-1)  (in a finally). */
+(function () {
+  var n = 0;
+  window.scLoading = function (delta) {
+    n = Math.max(0, n + (delta || 0));
+    var el = document.getElementById('load-bar');
+    if (el) el.classList.toggle('active', n > 0);
+  };
+})();
+
+/* Gently throb the Details tab icon: fresh local circumstances are waiting there.
+   Called when a new viewing location is chosen. */
+window.scFlagFreshDetails = function () {
+  document.querySelectorAll('[data-tab="eclipse"], [data-sidebar-tab="eclipse"]').forEach(function (b) {
+    b.classList.remove('has-fresh');
+    void b.offsetWidth;              /* reflow so the animation can re-trigger */
+    b.classList.add('has-fresh');
+  });
+};
+
+var DATA_BASE = './data';
+var BUILD     = '2026-12-29abz';   /* ← THE single source. Everything below follows it. */
+
+/* Propagate BUILD so it never has to be typed twice. The <meta name="build"> and
+   every element with [data-build-stamp] are filled from this one constant, so a
+   build bump means editing this line alone. (The ?v= on the external script
+   tags still cache-bust independently, but under the service worker the cache
+   name — keyed to BUILD via sw.js?v=2026-12-29abz — already busts them on every bump.) */
+(function () {
+  var m = document.querySelector('meta[name="build"]');
+  if (m) m.content = BUILD;
+  addEventListener('DOMContentLoaded', function () {
+    var els = document.querySelectorAll('[data-build-stamp]');
+    for (var i = 0; i < els.length; i++) els[i].textContent = 'build ' + BUILD;
+  });
+})();
+
+// Installed-PWA mode → tag <html> so CSS can drop the branding banner (older iOS
+// lacks the display-mode media query, so navigator.standalone is the fallback).
+if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) {
+  document.documentElement.classList.add('is-standalone');
+}
+/* THE MANUAL LINK. In a browser the manual opens in a new tab with window.open,
+   so it keeps a handle on this window: its eclipse links then select the eclipse
+   HERE while the manual stays open. The installed app has no tabs to return to, so
+   there the manual opens in this same window and its links navigate back. */
+document.addEventListener('click', function (ev) {
+  var a = ev.target.closest && ev.target.closest('#manual-link');
+  if (!a) return;
+  ev.preventDefault();
+  var url = a.getAttribute('href');
+  var standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  if (standalone) { location.href = url; return; }
+  /* ONE manual tab. window.open with an EMPTY url and the same name returns the
+     tab if it is still open WITHOUT reloading it (your place in it is kept);
+     only a brand-new window is blank and gets sent to the manual. */
+  var w = window.open('', 'ftsmanual');
+  if (!w) { location.href = url; return; }
+  try { if (!w.location.href || w.location.href === 'about:blank') w.location.href = url; }
+  catch (e) { w.location.href = url; }        /* navigated elsewhere: bring it back */
+  try { w.focus(); } catch (e2) {}
+});
+if ('serviceWorker' in navigator) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=' + BUILD, { updateViaCache: 'none' }));
+}
+</script>
+<script src="js/format.js?v=2026-12-29abz"></script>
+<script src="js/state.js?v=2026-12-29abz"></script>
+  <script src="js/pathgen.js?v=2026-12-29abz"></script>
+  <script src="js/paths.js?v=2026-12-29abz"></script>
+<script src="js/search-cities.js?v=2026-12-29abz"></script>
+<script src="js/tabs.js?v=2026-12-29abz"></script>
+<script src="js/search-ui.js?v=2026-12-29abz"></script>
+<script src="js/search-list.js?v=2026-12-29abz"></script>
+<script src="js/historic.js?v=2026-12-29abz"></script>
+<script src="js/local.js?v=2026-12-29abz"></script>
+<script src="js/details.js?v=2026-12-29abz"></script>
+<script src="js/url.js?v=2026-12-29abz"></script>
+<script src="js/map.js?v=2026-12-29abz"></script>
+<script src="js/shadow-layer.js?v=2026-12-29abz"></script>
+<script src="js/shadow-ui.js?v=2026-12-29abz"></script>
+<script src="js/cloud-average.js?v=2026-12-29abz"></script>
+<script src="js/cloud-photo.js?v=2026-12-29abz"></script>
+<script src="js/cloud-ui.js?v=2026-12-29abz"></script>
+<script src="js/favorability.js?v=2026-12-29abz"></script>
+<script src="js/favorability-ui.js?v=2026-12-29abz"></script>
+<script src="js/duration-ui.js?v=2026-12-29abz"></script>
+<script src="js/tshirt.js?v=2026-12-29abz"></script>
+<script src="js/userlog.js?v=2026-12-29abz"></script>
+<script src="js/share.js?v=2026-12-29abz"></script>
+<script src="js/kmz.js?v=2026-12-29abz"></script>
+<script src="js/init.js?v=2026-12-29abz"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# followtheshadow — for well-behaved crawlers only (scanners ignore this file).
+# The pages themselves may be indexed; the heavy data files and the satellite
+# proxies (each request fetches from NASA / EUMETSAT) are for the app, not bots.
+User-agent: *
+Disallow: /data/
+# Link-preview robots (Twitterbot and others obey this file) must reach the
+# per-eclipse picture, or shared links show no image.
+Allow: /php/thumb.php
+Disallow: /php/
+
+Sitemap: https://followtheshadow.com/sitemap.xml

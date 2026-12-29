@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<!-- =======================================================================
+ *           #############..........           followtheshadow
+ *        ###################.........
+ *       #####################.........        followtheshadow-manual.html
+ *      #######################.........       The user manual.
+ *     #########################.........
+ *     #########################.........
+ *     #########################.........
+ *      #######################.........       Copyright (C) 2026
+ *       #####################.........        1iTurtle LLC
+ *        ###################.........         followtheshadow.com
+ *           #############..........
+ *
+ *  SPDX-License-Identifier: AGPL-3.0-or-later   (full text: LICENSE)
+ * =======================================================================
+ *  Source:   github.com/1iTurtle-LLC/followtheshadow
+ *  Contact:  app@followtheshadow.com
+ *  EYE SAFETY: Never look at the Sun with the naked eye, or through
+ *  binoculars, a camera, or a telescope, without a certified solar
+ *  filter. Use ISO 12312-2 eclipse glasses, except during totality
+ *  itself.
+ *  NO WARRANTY: provided "as is", just for fun, without warranty of any
+ *  kind; accuracy of times, paths and weather is not guaranteed. Use at
+ *  your own risk.
+ * ======================================================================= -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>followtheshadow — User Manual</title>
+<link rel="icon" href="icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="icons/favicon-512.png" sizes="512x512">
+<style>
+  /* The app's own fonts and palette (index.html @font-face, css/app.css tokens),
+     so the manual reads as part of it. accent = --gold, accent2 = --gold2. */
+  @font-face { font-family:'Cormorant Garamond'; font-weight:300; font-style:normal;
+    src: url('./fonts/CormorantGaramond-Light.woff2') format('woff2'); }
+  @font-face { font-family:'JetBrains Mono'; font-weight:400; font-style:normal;
+    src: url('./fonts/JetBrainsMono-Regular.woff2') format('woff2'); }
+  @font-face { font-family:'JetBrains Mono'; font-weight:700; font-style:normal;
+    src: url('./fonts/JetBrainsMono-Bold.woff2') format('woff2'); }
+  :root{
+    --bg:#0a0c0f; --panel:#0f1218; --border:#253040; --text:#dde3ec;
+    --muted:#7e8fa0; --accent:#c8a96e; --accent2:#e8c98e;
+    --mono:'JetBrains Mono','Cascadia Code',Consolas,monospace;
+    --serif:'Cormorant Garamond',Georgia,serif;
+  }
+  .brand{display:flex; align-items:center; gap:1rem; margin:0 0 .9rem; max-width:100%;}
+  /* The whole banner is a link back to the app (user 2026-11-23). */
+  .brand > a{display:flex; align-items:center; gap:1rem; min-width:0; color:inherit; text-decoration:none;}
+  .brand > a > span{min-width:0;}   /* the title may shrink/wrap; the banner may never push past the screen */
+  .brand img{width:64px; height:64px; flex:0 0 auto;}   /* 2x/3x: cut from the splash art. 1x (manual-logo-64.png): RE-DRAWN from the logo's measured geometry with 48 rays instead of 96 (every other one), each ~1 px wide — at 64 px the 96 real rays are finer than a pixel and can only blur or shimmer (2026-09-25). */
+  .brand .app-title{font-family:var(--serif); font-weight:300; font-size:2.1rem; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--accent2); line-height:1.1;}
+  .brand .subtitle{font-family:var(--mono); font-weight:700; font-size:.8rem; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--accent); margin-top:.25rem;}
+  /* Narrow screens: the title scales to fit beside the logo
+     (FOLLOWTHESHADOW at 2.1rem overflows a 390 px phone). */
+  @media (max-width: 560px){
+    .brand .app-title{font-size:min(2.1rem, 5.4vw);}
+  }
+  .back-to-app{margin:3rem 0 0; padding-top:1.2rem; border-top:1px solid var(--border); font-size:.9rem;}
+  .back-to-app a, a.app-link{color:var(--accent2); text-decoration:none;}
+  .back-to-app a:hover, a.app-link:hover{text-decoration:underline;}
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:var(--mono); font-size:.92rem;
+    line-height:1.7;
+  }
+  .wrap{max-width:840px; margin:0 auto; padding:2.5rem 1.5rem 5rem;}
+  header.page{margin-bottom:2.5rem;}
+  header.page h1{margin:0;}
+  header.page p{color:var(--muted); margin:0; font-size:.95rem;}
+  nav.toc{background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:1.1rem 1.4rem; margin:2rem 0 2.5rem;}
+  nav.toc div.title{font-weight:700; letter-spacing:.18em !important; color:var(--accent); margin-bottom:.6rem; font-size:.85rem; text-transform:uppercase; letter-spacing:.06em;}
+  nav.toc ol{margin:0; padding-left:1.2rem; columns:2; column-gap:2rem;}
+  nav.toc li{margin-bottom:.35rem; font-size:.92rem;}
+  nav.toc a{color:var(--text); text-decoration:none;}
+  nav.toc a:hover{color:var(--accent2);}
+  section{margin:2.6rem 0;}
+  h2{font-size:1.02rem; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); border-bottom:1px solid var(--border); padding-bottom:.5rem; margin:0 0 1rem; scroll-margin-top:1rem;}
+  h3{font-size:.95rem; color:var(--accent2); margin:1.6rem 0 .6rem; scroll-margin-top:1rem;}
+  h4{font-size:.9rem; color:var(--text); margin:1.2rem 0 .4rem; text-transform:uppercase; letter-spacing:.04em;}
+  p{margin:.7rem 0;}
+  code{background:#1a2030; border:1px solid var(--border); border-radius:4px; padding:.1rem .35rem; font-family:var(--mono); font-size:.88em; color:var(--accent);}
+  table{width:100%; border-collapse:collapse; margin:1rem 0; font-size:.92rem;}
+  th, td{text-align:left; padding:.55rem .7rem; border-bottom:1px solid var(--border); vertical-align:top;}
+  th{color:var(--accent); font-weight:600; font-size:.82rem; text-transform:uppercase; letter-spacing:.04em; border-bottom:1px solid var(--accent2);}
+  tr:last-child td{border-bottom:none;}
+  td:first-child, th:first-child{white-space:nowrap; color:#fff;}
+  table.narrow{max-width:420px;}
+  ul, ol{margin:.6rem 0; padding-left:1.4rem;}
+  li{margin-bottom:.4rem;}
+  li > ul{margin-top:.3rem;}
+  strong{color:#fff;}
+  .callout{background:#161c2b; border-left:3px solid var(--accent2); border-radius:6px; padding:.9rem 1.1rem; margin:1rem 0; font-size:.93rem;}
+  .callout.warn{border-left-color:var(--accent);}
+  .pill{display:inline-block; background:#1a2030; border:1px solid var(--border); border-radius:999px; padding:.15rem .7rem; font-size:.85rem; margin:.15rem .25rem .15rem 0; font-family:var(--mono); color:var(--accent2);}
+  .icon-check{color:#5fd08a;}
+  .icon-x{color:#e26a6a;}
+  .backtotop{display:block; text-align:right; font-size:.8rem; margin-top:1.2rem;}
+  .backtotop a{color:var(--muted); text-decoration:none;}
+  .backtotop a:hover{color:var(--accent2);}
+
+  .device-split{display:flex; gap:1rem; margin:1rem 0; flex-wrap:wrap;}
+  .device-card{flex:1 1 260px; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:1rem 1.2rem;}
+  .device-card .dc-title{font-weight:600; color:var(--accent); font-size:.85rem; text-transform:uppercase; letter-spacing:.05em; margin-bottom:.5rem;}
+  .device-card ol, .device-card ul{margin:.4rem 0; padding-left:1.2rem;}
+  .device-card p{margin:.4rem 0; font-size:.92rem;}
+
+  svg.ic, svg.inline-icon{width:1.5em; height:1.5em; vertical-align:-0.45em; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; fill:none; margin:0 .08em;}
+  svg.ic.filled{fill:currentColor;}
+  .icon-row{display:flex; align-items:center; gap:.4rem;}
+
+  /* The Info tab's moon-sun-moon spacer (css/app.css .instructions-ornament),
+     a little larger here, between sections. */
+  .ornament{margin:2.2rem 0 1.6rem; text-align:center; color:var(--accent); font-size:1.25rem;
+    letter-spacing:.35em; padding-left:.35em; line-height:1; user-select:none;}
+  /* Long unbroken strings (a URL in the credits) must wrap, not widen the page:
+     on a 390 px phone one made the page 543 px wide (2026-09-25). */
+  p, li, td{overflow-wrap:break-word;}
+  .formula{font-family:var(--mono); font-size:.85rem; line-height:1.55; background:rgba(255,255,255,.035);
+    border-left:2px solid var(--accent); border-radius:3px; padding:.6rem .8rem; margin:.4rem 0 1rem;
+    overflow-x:auto; white-space:pre;}
+  .formula .k{color:var(--muted);}
+  .bio p{margin:.8rem 0;}
+  .bio a{color:var(--accent2);}
+
+  @media (max-width:600px){
+    nav.toc ol{columns:1;}
+    .wrap{padding:1.5rem 1rem 4rem;}
+    .device-split{flex-direction:column;}
+  }
+  /* The map's marker glyphs, as in the app's Global Circumstances (app.css .gc-mark). */
+  .gc-mark { display: inline-block; box-sizing: border-box; margin-right: 0.45em; vertical-align: 0.05em; }
+  .gc-mark-ge { width: 0.55em; height: 0.55em; background: #f08a1e; transform: rotate(45deg); }
+  .gc-mark-gd { width: 0.8em; height: 0.8em; border: 0.17em solid #f08a1e; border-radius: 50%; vertical-align: -0.05em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1 class="brand"><a href="./" title="Open the app"><img src="icons/manual-logo-64.png" srcset="icons/manual-logo-64.png 1x, icons/manual-logo-128.png 2x, icons/manual-logo-192.png 3x" width="64" height="64" alt=""><span><span class="app-title">followtheshadow</span><span class="subtitle" style="display:block">User Manual</span></span></a></h1>
+  </header>
+
+  <nav class="toc">
+    <div class="title">Contents</div>
+    <ol>
+      <li><a href="#what-it-is">Syzygy</a></li>
+      <li><a href="#search">Search</a></li>
+      <li><a href="#map">Map</a></li>
+      <li><a href="#details">Details</a></li>
+      <li><a href="#user-log">Log</a></li>
+      <li><a href="#info">Info</a></li>
+    </ol>
+  </nav>
+
+  <section id="what-it-is">
+    <h2>1. Syzygy</h2>
+    <p>Who doesn't love an eclipse? Earth–Moon–Sun all in a straight line? Amazing. The Sun using the Moon to point at a specific place on land? Even better. So here is a tool to help you get to that spot, where you can witness the sky while, like a giant coronal iris with a razor-sharp pupil at its center, the sky stares back at you.</p>
+    <p>In case you want to go back and forth in time, this app covers ~11,800 solar eclipses — a five-millennium range. Pick an eclipse, click a location, get exact local circumstances — sunrise/set, contact times, sun position, cloud outlook, terrain shadows. Works fully offline once installed, which is the point: it's built for the field.</p>
+    <div class="callout">
+      <strong>Install:</strong> on phone, browser share button → <em>Add to Home Screen</em>. Runs full-screen, keeps offline data, behaves like a native app.
+    </div>
+    <div class="backtotop"><a href="#top">↑ back to top</a></div>
+  </section>
+  <div class="ornament" aria-hidden="true">&#9790;&nbsp;&#9728;&nbsp;&#9789;</div>
+
+  <section id="search">
+    <h2>2. Search</h2>
+    <p>Rich search is important. I saw an eclipse when I was a kid. When's the next eclipse on my birthday? When's the next eclipse in Hanimadhoo? Was there an eclipse on my birthday in Hanimadhoo when I was a kid?</p>
+    <p>Type any combination of these into the search box, in any order, separated by spaces:</p>
+    <table>
+      <tr><th>Category</th><th>Examples</th></tr>
+      <tr><td>Today</td><td><span class="pill">today</span><span class="pill">now</span><span class="pill">today+</span><span class="pill">now-</span><span class="pill">1994-now</span><span class="pill">today-2050</span></td></tr>
+      <tr><td>Year</td><td><span class="pill">2026</span><span class="pill">2026-2030</span><span class="pill">1994+</span><span class="pill">1994-</span><span class="pill">after 2100</span><span class="pill">before 500</span><span class="pill">44BC</span><span class="pill">10BCE-10CE</span></td></tr>
+      <tr><td>Month</td><td><span class="pill">aug</span><span class="pill">august</span><span class="pill">Nov</span><span class="pill">28</span></td></tr>
+      <tr><td>Saros</td><td><span class="pill">saros 126</span><span class="pill">s126</span></td></tr>
+      <tr><td>Type</td><td><span class="pill">total</span><span class="pill">annular</span><span class="pill">hybrid</span><span class="pill">partial</span></td></tr>
+      <tr><td>Duration</td><td><span class="pill">&gt;2m</span><span class="pill">2m30s+</span><span class="pill">&lt;45s</span><span class="pill">95s-</span></td></tr>
+      <tr><td>Obscuration</td><td><span class="pill">&gt;80</span><span class="pill">50+</span><span class="pill">&lt;30</span><span class="pill">95-</span></td></tr>
+      <tr><td>Location</td><td><span class="pill">paris</span><span class="pill">japan</span><span class="pill">(44.858,&nbsp;0.082)</span><span class="pill">(51°30'26"N,&nbsp;0°07'40"W)</span></td></tr>
+    </table>
+    <p><strong>Example:</strong> <code>total 1900-now Burgos</code> — shows both total eclipses in Burgos, 121 years apart.</p>
+    <p>A handful of special eclipses carry a <svg class="inline-icon" viewBox="2 3 20 18" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 9l9-5 9 5z"/><path d="M6 9v8M10 9v8M14 9v8M18 9v8"/><path d="M4 17h16M3 20h18"/></svg> beside their date, a door into their place in history.</p>
+
+    <h3>Countries</h3>
+    <p>A country stands for <em>all</em> of itself: <code>chile total</code> asks whether the eclipse was total anywhere in Chile. Names take several forms — <code>usa</code>, <code>us</code>, <code>United States</code>, <code>United States of America</code>, and the two- and three-letter codes.</p>
+    <p>Four things differ from a city:</p>
+    <ul>
+      <li>Where a city and a country share a name, the <strong>country wins</strong>: <code>armenia</code> means the country, <code>armenia colombia</code> the city. The exceptions are places that are both at once, such as <code>singapore</code> and <code>monaco</code>: those are treated as a city, a single point with its own exact times. Add <code>country</code> (<code>singapore country</code>) for the whole territory.</li>
+      <li>A country means its <strong>own land</strong>. France is France and Corsica, not French Guiana, so an eclipse crossing South America won't answer to <code>france</code>. The far-flung parts are searchable separately: <code>french guiana</code>, <code>réunion</code>, <code>martinique</code>, <code>caribbean netherlands</code>. Accents optional.</li>
+      <li>Obscuration is the <strong>best figure anywhere inside the borders</strong>, to the nearest 5% — it tells you the eclipse was worth traveling for, not where to stand.</li>
+      <li>Eclipses covering less than a fifth of the Sun at their best are <strong>left out entirely</strong>.</li>
+    </ul>
+
+    <h3>Writing place names</h3>
+    <p>Multi-word names work as you'd write them: <code>new york</code>, <code>ho chi minh</code>, <code>cape town</code>. You don't need quotes.</p>
+    <p><code>paris france total</code> works too — the country just says which Paris, and filters nothing.</p>
+    <p><strong>Clicking the map replaces whatever place you'd typed</strong>, keeping the eclipse type.</p>
+
+    <h3>How a place changes "type"</h3>
+    <ul>
+      <li><code>total</code> — eclipses which are total anywhere.</li>
+      <li><code>total paris</code>, <code>chile total</code> — only eclipses which appear total from that place.</li>
+      <li><code>italy total &gt;90</code> — adding an obscuration widens it back to total anywhere, kept only where your place sees at least that partial percentage. In August 1999 the path passed just north of Italy, so <code>italy total</code> finds nothing while <code>italy total &gt;90</code> finds it.</li>
+      <li>Obscuration is the Sun's covered area at a selected location, or the maximum anywhere on Earth when a location is not set.</li>
+    </ul>
+    <div class="backtotop"><a href="#top">↑ back to top</a></div>
+  </section>
+  <div class="ornament" aria-hidden="true">&#9790;&nbsp;&#9728;&nbsp;&#9789;</div>
+
+  <section id="map">
+    <h2>3. Map</h2>
+    <p>The globe itself, and the controls that live on top of it. On desktop it's the permanent center view; on mobile it's the <strong>Map</strong> tab.</p>
+    <ul>
+      <li><strong>Click anywhere</strong> to set your viewing location. This updates the Details panel with circumstances for the selected eclipse at that point, and adds the coordinates to the search field.</li>
+      <li><span class="gc-mark gc-mark-ge" aria-hidden="true"></span><strong>Orange diamond</strong> — greatest eclipse: where the shadow axis passes closest to Earth's center. <span class="gc-mark gc-mark-gd" aria-hidden="true"></span><strong>Orange ring</strong> — greatest duration: where the central phase lasts longest. The ring appears when greatest duration is longer than at greatest eclipse, or more than 50&nbsp;km from it; it can be thousands of km away, at a sunrise or sunset end of an annular path.</li>
+      <li><strong>📍</strong> button uses your device GPS to set the location.</li>
+      <li><strong>Basemap picker</strong> (top right) gives you three options when online — <strong>Street</strong>, <strong>Topo</strong>, <strong>Satellite</strong>. Offline, the globe automatically falls back to a shaded-relief map with coastlines, borders, rivers and city labels.</li>
+    </ul>
+
+    <h3>Overlay buttons (top left)</h3>
+    <p><svg class="inline-icon" viewBox="2 2 20 20" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V9.5M10 3.5h4M12 3.5v3M17.6 7.2l1.2-1.2"/></svg> <strong>Duration bands</strong> paint the central path in stripes of equal duration, with
+    the length written along the band edges. The spacing follows the zoom: about a minute at world view, then 30, 10
+    and 5 seconds, down to 1 second at town scale. Durations assume a smooth lunar edge; the Moon&rsquo;s real
+    mountains and valleys can move them by a second or two.</p>
+
+    <p><svg class="inline-icon" viewBox="1 4 22 15" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878"/></svg> <strong>Cloud cover</strong> — two views, one button. It reveals:</p>
+    <ul>
+      <li><svg class="inline-icon" viewBox="2 2 20 20" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 3v18h18"/><path d="M20 18v3"/><path d="M16 16v5"/><path d="M12 13v8"/><path d="M8 16v5"/><path d="M3 11c6 0 5 -5 9 -5s3 5 9 5"/></svg> <strong>History:</strong> What the sky <em>usually</em> does here: climatology, not a forecast, not meteorology. It averages 30 years of cloud records (ERA5, 1991–2020) for that eclipse's date. Calculated at each point's moment of maximum eclipse, because mornings can be very different from afternoons. It can tell you which end of the path is usually clearer, but not whether it will be clear on the day. For long-term planning.</li>
+      <li><svg class="inline-icon" viewBox="2 3 20 18" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2"/><path d="M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/></svg> <strong>Live:</strong> The latest — but not live — satellite picture of the clouds. Online-only, for the day itself. Zoomed out, Meteosat&rsquo;s disc comes from a softer feed about 45 minutes behind; zoomed in, from EUMETSAT&rsquo;s sharper, fresher one.</li>
+    </ul>
+
+    <p><svg class="inline-icon" viewBox="2 2 20 20" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 5 21 19H12z" fill="currentColor" stroke="none"/><path d="M3 19 12 5l9 14z"/></svg> <strong>Terrain shadows</strong> — so you can see where the eclipse will actually be viewable given the local terrain.</p>
+    <ul>
+      <li>Needs a live connection (streams elevation data) — grayed out offline.</li>
+      <li><strong>Zoom in to activate</strong> — shadows only render above a certain zoom.</li>
+      <li>A <strong>time scrubber</strong> appears at the bottom: drag to watch shadows lengthen/shorten through the event. The clock follows whichever local/UT mode you've picked in Details.</li>
+      <li>You can also click a row in the Details table to scrub directly to that contact time.</li>
+    </ul>
+
+    <p><svg class="inline-icon" viewBox="2 2 20 20" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01"/><path d="M15 10h.01"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/></svg> <strong>Favorability</strong> — the other three overlay buttons each show you one ingredient. This one blends
+    them into a single answer to &ldquo;how good is this spot for watching <em>this</em> eclipse&rdquo;, painted
+    along the central path only, blue for better and red for worse. Total and annular eclipses only; the button
+    does nothing for a partial one, which has no central path.</p>
+    <p>Three criteria — duration, sun altitude and the average cloudiness — each measured at that spot&rsquo;s own
+    local maximum, and <em>multiplied</em>, so one bad ingredient cannot be bought off by the other two:</p>
+    <div class="formula">S = (1&minus;C)<sup>0.60</sup> &times; (T/T<sub>max</sub>)<sup>0.40</sup> &times; (A/7.5)<sup>0.35</sup>
+
+<span class="k">C    </span> cloud fraction
+<span class="k">T    </span> totality length
+<span class="k">Tmax </span> longest totality on path
+<span class="k">A    </span> sun altitude in &deg;, capped at 7.5&deg;</div>
+    <ul>
+      <li><strong>The scale is relative to the path, not absolute.</strong> Colors are stretched across the range
+      that particular eclipse offers, so blue means &ldquo;the best this eclipse has&rdquo; and not &ldquo;good&rdquo;.
+      2033 will almost certainly be cloudy along its whole track, and the map will still show you where the best
+      of it is. The same blue on two different eclipses does not mean the same thing.</li>
+      <li><strong>Whole path / This view.</strong> Whole path keeps that scale fixed wherever you pan. This view
+      restretches to what is on screen, so once you have chosen a country you can still see contrast within it —
+      the colors then change as you move.</li>
+      <li><strong>Zoom in and terrain joins in</strong> — ground where a ridge blocks the Sun is painted dark red.
+      That is not a low score but a disqualification. It streams elevation data, so it needs a connection, and it is drawn for one instant: the local
+      maximum at the center of your view, which re-centers as you move.</li>
+      <li><strong>What it does not know:</strong> roads, access, or local microclimate. It will quite happily
+      recommend the middle of an ocean. It is a guide to the sky, not to the journey.</li>
+      <li>Precached apart from the terrain — the score itself works offline.</li>
+    </ul>
+
+    <p><strong>One overlay at a time.</strong> Duration bands, cloud, terrain shadows and favorability each paint the
+    same map, so switching one on switches the others off.</p>
+    <div class="backtotop"><a href="#top">↑ back to top</a></div>
+  </section>
+  <div class="ornament" aria-hidden="true">&#9790;&nbsp;&#9728;&nbsp;&#9789;</div>
+
+  <section id="details">
+    <h2>4. Details</h2>
+    <p>Everything the app knows about the selected eclipse, in two parts: what it looks like <strong>from your location</strong>, and the event's <strong>global</strong> facts, which don't depend on where you're standing.</p>
+
+    <h3>Local Circumstances</h3>
+    <p>Shown once you've set a location (search by coordinates or place name, or click the map). A summary of duration, magnitude, obscuration, and sun position at maximum.</p>
+    <p><strong>Favorability</strong> computes a summary of the rows above rather than another
+    measurement — the same blended score the <svg class="inline-icon" viewBox="2 2 20 20" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01"/><path d="M15 10h.01"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/></svg> overlay paints, for the spot you have selected. Hover it (or tap
+    it) for the three numbers behind it. It appears only inside the central path, where the score means something.</p>
+
+    <p>The row above it, <strong>Clear sky</strong>, is the odd one out: it says nothing about the eclipse, only about your chances of seeing it. It's the share of the time this spot has been historically cloud-free at that time of day and that time of year, from the satellite record. Higher is better, like everything else in the block. <strong>It is not a forecast</strong> — for an eclipse in 2085 no such thing exists, and even for next month this is a long-run average rather than a prediction.</p>
+
+    <h4>Contact Times</h4>
+    <p>C1 (partial begins) → C2 (totality/annularity begins, umbral events only) → <strong>MAX</strong> (greatest eclipse) → C3 → C4, each with sun altitude and azimuth. Click any row to jump the sky-tracker (and terrain-shadow scrubber, if it's open) to that instant.</p>
+    <p>Each row carries a small icon showing the Sun–Moon overlap <em>oriented as you'd actually see it</em> — the angle is measured clockwise from your zenith, so the icon tells you which side of the Sun's disc the Moon is covering at that moment, so you know where to look for the first bite.</p>
+    <p>Click the column header to switch every time in the table (and the shadow-scrubber clock) between local time and UT.</p>
+
+    <h4>Sky Tracker</h4>
+    <p>A small interactive sky diagram — the Sun's path across your sky through the whole event, drawn to true scale, so distances on it are real distances in the sky. Drag its slider to scrub a Sun marker along the arc and watch the Moon's bite grow and shrink at each instant, in sync with the contact-times table above.</p>
+    <p>Where the eclipse is <strong>total</strong> at your location, the planets and the bright stars appear around the Sun between second and third contact.</p>
+
+    <h3>Global Circumstances</h3>
+    <p>Reference facts about the eclipse itself, independent of any location: time and place of <span class="gc-mark gc-mark-ge" aria-hidden="true"></span>greatest eclipse (UT), sun altitude/azimuth there, magnitude, path width, duration at greatest eclipse, Saros number, and ΔT used for the calculation.</p>
+    <p><span class="gc-mark gc-mark-gd" aria-hidden="true"></span><strong>Greatest duration</strong> — its length, time (UT) and place — is added when it is longer than the duration at greatest eclipse, or more than 50&nbsp;km away from it. These are two different points: greatest eclipse is where the shadow axis passes closest to Earth's center; greatest duration is where the total or annular phase lasts longest. Usually they agree to the second. On annular paths they can differ a lot — 10 June 2002: 23s at greatest eclipse, 1m13s at greatest duration.</p>
+    <p>Times are Universal Time (UT). A small <sup>−1</sup> or <sup>+1</sup> means the UT date is the day before or after the eclipse's listed date — common in antiquity, where ΔT is hours.</p>
+
+    <h3>Save &amp; share</h3>
+    <p>Three icons sit beside the date:</p>
+    <ul>
+      <li><svg class="ic" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.3"/><ellipse cx="10" cy="10" rx="3.3" ry="7.3"/><path d="M2.7 10H17.3"/><path d="M4.1 6.2h11.8"/><path d="M4.1 13.8h11.8"/></svg> downloads a <strong>KMZ</strong> for Google Earth &mdash; one eclipse per file, named for its date and type. Inside: the centerline and umbra limits, the penumbral and terminator limits, the maximum-on-the-horizon curve, the shadow's own footprint at intervals, and greatest eclipse. Click the diamonds along the centerline for details for each location.</li>
+      <li><svg class="ic" viewBox="0 0 20 20"><path d="M10 2.7V12.3"/><path d="M6.7 6L10 2.7L13.3 6"/><path d="M6.6 8.5H5a1.4 1.4 0 0 0-1.4 1.4v6.1A1.4 1.4 0 0 0 5 17.4h10a1.4 1.4 0 0 0 1.4-1.4V9.9A1.4 1.4 0 0 0 15 8.5h-1.6"/></svg> builds a text summary + link for your selected eclipse and location and lets you share it.</li>
+      <li><svg class="ic" viewBox="0 0 20 20"><path d="M10 2.8l2.35 4.76 5.25.76-3.8 3.7.9 5.23L10 14.78l-4.7 2.47.9-5.23-3.8-3.7 5.25-.76z"/></svg> saves the eclipse — with your currently set location, if any — to your <strong>Log</strong>.</li>
+    </ul>
+    <div class="backtotop"><a href="#top">↑ back to top</a></div>
+  </section>
+  <div class="ornament" aria-hidden="true">&#9790;&nbsp;&#9728;&nbsp;&#9789;</div>
+
+  <section id="user-log"><!-- was id="log": hidden in the user's browser, private window too, though nothing in this page hides it (2026-10-01). Renaming it fixed it (confirmed by the user): avoid a bare id="log". -->
+    <h2>5. Log</h2>
+    <p>Your personal list of saved/seen eclipses.</p>
+    <div class="callout warn"><strong>Stored only on this device — no account, nothing uploaded.</strong></div>
+
+    <p>Per-entry controls, left to right:</p>
+    <table>
+      <tr><th>Icon</th><th>Action</th></tr>
+      <tr>
+        <td class="icon-row">
+          <svg class="ic" viewBox="0 0 20 20"><path d="M5.4 3.2V17"/><path d="M5.4 4.4h9.2l-2.1 3.2 2.1 3.2H5.4z"/></svg>
+          →
+          <svg class="ic filled" viewBox="0 0 20 20"><path d="M5.4 3.2V17"/><path d="M5.4 4.4h9.2l-2.1 3.2 2.1 3.2H5.4z"/></svg>
+        </td>
+        <td>Mark as <strong>seen</strong> — the flag fills in once toggled on.</td>
+      </tr>
+      <tr>
+        <td><svg class="ic" viewBox="0 0 20 20"><path d="M13.4 3.6l3 3-8.8 8.8L4 17l1.6-3.6z"/></svg></td>
+        <td>Overwrite the entry's saved location with the map's <strong>current</strong> pin.</td>
+      </tr>
+      <tr>
+        <td><svg class="ic" viewBox="0 0 20 20"><path d="M4.5 6.2h11"/><path d="M8.2 6.2V4.6a.8.8 0 0 1 .8-.8h2a.8.8 0 0 1 .8.8v1.6"/><path d="M6.4 6.2 7.2 16.2a1 1 0 0 0 1 .9h3.6a1 1 0 0 0 1-.9L13.6 6.2"/></svg></td>
+        <td>Remove the eclipse from the list.</td>
+      </tr>
+      <tr>
+        <td><svg class="ic" viewBox="0 0 20 20"><path d="M4 10h11.2"/><path d="M11.4 6.2 15.2 10l-3.8 3.8"/></svg></td>
+        <td><strong>Jump to</strong> — shows this eclipse and its saved location on the map.</td>
+      </tr>
+      <tr>
+        <td><svg class="ic" viewBox="0 0 20 20"><rect x="3.6" y="3.6" width="12.8" height="12.8" rx="2.6"/></svg></td>
+        <td>Checkbox — include this eclipse on the poster map (below).</td>
+      </tr>
+    </table>
+
+    <p>Toolbar, below the list:</p>
+    <table>
+      <tr><th>Icon</th><th>Action</th></tr>
+      <tr>
+        <td><svg class="ic" viewBox="0 0 20 20"><path d="M2.5 5.9 7.5 3.4l5 2.5 5-2.5v10.7l-5 2.5-5-2.5-5 2.5z"/><path d="M7.5 3.4v10.7"/><path d="M12.5 5.9v10.7"/></svg></td>
+        <td><strong>Make map</strong> — see Poster maker, below.</td>
+      </tr>
+      <tr>
+        <td><svg class="ic" viewBox="0 0 20 20"><rect x="3.6" y="3.6" width="12.8" height="12.8" rx="2.6"/><path d="M6.7 10.1 8.9 12.4l4.4-4.9"/></svg></td>
+        <td>Select all / clear selection for the poster (a dash instead of a tick means only some rows are picked).</td>
+      </tr>
+      <tr>
+        <td><svg class="ic" viewBox="0 0 20 20"><path d="M10 3.4v8.8"/><path d="M6.3 8.6 10 12.3l3.7-3.7"/><path d="M4.4 15.8h11.2"/></svg></td>
+        <td><strong>Export log</strong> — downloads your whole log as a dated <code>.json</code> file. This is your entire backup story, so do it before switching devices or clearing browser data.</td>
+      </tr>
+      <tr>
+        <td><svg class="ic" viewBox="0 0 20 20"><path d="M10 12.3V3.5"/><path d="M6.3 7.2 10 3.5l3.7 3.7"/><path d="M4.4 15.8h11.2"/></svg></td>
+        <td><strong>Import log</strong> — merges a previously exported <code>.json</code> file back in (adds new entries, updates matching ones).</td>
+      </tr>
+    </table>
+
+    <h3>Poster maker</h3>
+    <p>Tap <svg class="ic" viewBox="0 0 20 20"><path d="M2.5 5.9 7.5 3.4l5 2.5 5-2.5v10.7l-5 2.5-5-2.5-5 2.5z"/><path d="M7.5 3.4v10.7"/><path d="M12.5 5.9v10.7"/></svg> to open a full-screen map built from your Log selection: every checked eclipse on one world map. Total, annular and hybrid eclipses are drawn as their paths; a partial eclipse has no path, so it shows only as the mark at your saved location. If nothing is checked, it uses your whole log. Options:</p>
+    <ul>
+      <li><strong>Projection</strong>: Natural Earth, Equal Earth, Sinusoidal, Plate Carrée, Robinson, Mollweide, Winkel Tripel</li>
+      <li><strong>Central only</strong>: leaves out the eclipses you saw only as a partial, judged at your saved location. One without a saved location stays.</li>
+      <li><strong>Theme</strong>: chooses the color scheme.</li>
+      <li><strong>Centering</strong>: scrolls the map.</li>
+      <li><strong>Export</strong> as SVG (vector, editable) or PNG (raster, ready to print/share)</li>
+    </ul>
+    <p>Good for a "my eclipses" wall map or printing on a shirt.</p>
+    <div class="backtotop"><a href="#top">↑ back to top</a></div>
+  </section>
+  <div class="ornament" aria-hidden="true">&#9790;&nbsp;&#9728;&nbsp;&#9789;</div>
+
+  <section id="info">
+    <h2>6. Info</h2>
+
+    <h3>Instructions</h3>
+    <p>The in-app quick-reference version of this Joycean epic, plus the home-screen install link.</p>
+
+    <h3 id="data">Data — sources &amp; accuracy</h3>
+    <h4>Eclipse data</h4>
+    <ul>
+      <li>Catalog and Besselian elements: Fred Espenak and Jean Meeus, <em>Five Millennium Canon of Solar Eclipses: −1999 to +3000</em> (NASA/TP-2006-214141), NASA Goddard Space Flight Center.</li>
+      <li>Local circumstances: the Besselian-element method of Jean Meeus, <em>Astronomical Algorithms</em>, 2nd ed. (Willmann-Bell, 1998), ch. 54.</li>
+      <li>ΔT (TT − UT): U.S. Naval Observatory observed monthly values (1973 – April 2026); USNO quarterly forecast (to late 2033); Espenak–Meeus polynomials (−720 to 2050, outside the USNO range); Stephenson, Morrison &amp; Hohenkerk (2016), <em>Proc. R. Soc. A</em> 472, with the 2021 addendum (Morrison, Stephenson, Hohenkerk &amp; Zawilski), beyond that.</li>
+      <li>94 eclipses have totality somewhere but <strong>no central line</strong> (the shadow axis misses Earth while the cone's edge still clips it) — the canon correctly records zero central duration for these; the app additionally computes a <em>longest totality found on the surface</em> for them.</li>
+      <li>Greatest duration: computed by this app for all 7,604 central eclipses, by following the central line through time and finding every local maximum, including both ends of the track, then searching off the line for the true longest point. NASA lists the longest point on the central line, which can be shorter: usually by under 0.01s, but by up to 3.7s for a few eclipses. Our central-line values match NASA's path tables within 0.2s and 1.4km.</li>
+    </ul>
+
+    <h4>Accuracy</h4>
+    <p>Every curve is computed to within a few meters of its exact geometric definition — centerline, umbral and penumbral limits, sunrise/sunset curves and the maximum-on-horizon curve, all ~3 m or better. Between drawn points a line can bow a little further, up to ~10 m.</p>
+    <p>Eclipses before 1900 or after 2050 are subject to variability in ΔT.</p>
+    <p>No lunar limb correction is applied.</p>
+
+    <h4>Maps</h4>
+    <ul>
+      <li><strong>Street</strong>: ©&nbsp;OpenStreetMap contributors (ODbL). If its server is unreachable, Esri World Street Map stands in.</li>
+      <li><strong>Satellite</strong>: Esri World Imagery. Sources: Esri, Maxar, Earthstar Geographics, and the GIS User Community.</li>
+      <li><strong>Topo</strong>: Esri World Topographic Map zoomed out. Close in, OpenTopoMap: map data ©&nbsp;OpenStreetMap contributors, SRTM; map style ©&nbsp;OpenTopoMap (CC-BY-SA).</li>
+      <li><strong>Offline globe</strong>: Natural Earth II shaded relief with Natural Earth coastlines, borders, rivers, lakes and cities, by Tom Patterson and Nathaniel Vaughn Kelso; public domain. Made with Natural Earth (naturalearthdata.com). Country names and alternative spellings for country search come from the same source.</li>
+      <li><strong>Terrain shadow</strong>: elevation from Terrain Tiles by Mapzen, hosted by AWS Open Data. 3DEP, SRTM and GMTED2010 content courtesy of the U.S. Geological Survey; ETOPO1 content courtesy of the U.S. National Oceanic and Atmospheric Administration. Further regional sources: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">tilezen/joerd attribution</a>. Water mask: ©&nbsp;OpenStreetMap contributors (ODbL).</li>
+      <li><strong>Elevation readout</strong>: Open-Elevation API, with Open-Meteo's elevation API as fallback (data CC BY 4.0).</li>
+    </ul>
+
+    <h4>Clouds</h4>
+    <ul>
+      <li><strong>History</strong>: ERA5 total cloud cover, 1991–2020 monthly means. Contains modified Copernicus Climate Change Service information 2026. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains.</li>
+      <li><strong>Live</strong>: NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS). GOES imagery is from NOAA; Himawari imagery from the Japan Meteorological Agency, as CIRA/RAMMB SLIDER GeoColor (Colorado State University); Meteosat (0°) ©&nbsp;EUMETSAT 2026, via EUMETSAT's EUMView service zoomed in and CIRA/RAMMB SLIDER zoomed out.</li>
+    </ul>
+
+    <h4>Sky Tracker</h4>
+    <ul>
+      <li>Planets: truncated VSOP87D series (Bretagnon &amp; Francou).</li>
+      <li>Stars: Yale Bright Star Catalogue, 5th ed. (Hoffleit &amp; Warren), with proper motion.</li>
+      <li>Precession: Vondrák, Capitaine &amp; Wallace (2011).</li>
+    </ul>
+
+    <h4>Time zones</h4>
+    <ul>
+      <li>tz-lookup by Dark Sky (CC0), with boundary data from Evan Siroky's timezone-boundary-builder (ODbL; ©&nbsp;OpenStreetMap contributors).</li>
+    </ul>
+
+    <h4>Software and fonts</h4>
+    <ul>
+      <li>MapLibre GL JS 5.5 — BSD 3-Clause. deck.gl 9 — MIT. tz-lookup — CC0.</li>
+      <li>Cormorant Garamond and JetBrains Mono — SIL Open Font License 1.1 (license text in <code>fonts/OFL.txt</code>).</li>
+    </ul>
+
+    <h3>About</h3>
+    <div class="bio">
+      <p>My name is Guy, and I have been following eclipses since a fateful camping trip back in <a class="app-link" href="./#e=9495&amp;q=1994%20annular%20(39.48110%2C%20-88.68215)">May 1994</a>. We all sat in a circle with drums between our knees, silver glasses on our faces, grinning like fools and staring upwards at the ring of fire. That kind of sealed the deal, and certainly changed my life. Six months later would find me on a <a class="app-link" href="./#e=9496&amp;q=1994%20(-19.61000%2C%20-65.75000)">hilltop</a> outside Potosi, Bolivia, and since then, I have always had a direction — an endless series of predictable glorious events — to pursue: across mountains, jungles, and deserts, to the very farthest corners of the globe.</p>
+      <p>Here's a <a href="poem.html" target="_blank" rel="noopener">poem</a> I wrote, in the Borneo jungles, in 1995.</p>
+      <p>Although there are many eclipse-adventure-planning tools out there (Thank you, Mr. Espenak! Merci, M. Jubier!), I still missed certain features: search-by-date (<em>all the eclipses on your <a class="app-link" href="./#e=10213&amp;q=jun%2028">birthday</a></em>), search-by-location (<em>what, <a class="app-link" href="./#e=6927&amp;q=ouagadougou%20total%20900-1900">Ouagadougou</a> went 894 years without a TSE‽</em>), search-by-vibe (<em>was there a total eclipse right near but not in <a class="app-link" href="./#e=9408&amp;q=1950-1960%20total%20%3E50%25%20oslo">Oslo</a> sometime in the 50s?</em>), historical <a class="app-link" href="./#e=9578&amp;q=2031%20(-2.31669%2C%20-119.53690)&amp;cloud=avg">cloud</a> data overlays (<em>did he just use the C-word?</em>), <a class="app-link" href="./#e=9450&amp;q=1973%20(19.14861%2C%204.38017)&amp;dur=7">duration banding</a> (<em>we are in the zone!</em>), <a class="app-link" href="./#e=9422&amp;q=1961%20(44.38750%2C%206.60780)&amp;shadow=12">shadow-mapping</a> from local topographies (<em>d'oh that Alp is in the way!</em>), and offline map caching for in-the-field use. Also, none of the existing software reveals its source code, or explains how eclipse math works and how these maps are calculated. This app tries to cover all the bases in one convenient package, to share the fun, and to help plan syzygystic adventures more efficiently. I also learned a <em>ton</em> about Besselian geometry while making it, which is always so much fun.</p>
+      <p><strong>On a phone, add it to your home screen.</strong> Use your browser's share button and choose "Add to Home Screen". Installed, it runs full-screen, keeps its offline data, and behaves like an app rather than a web page — which is the point, since it is built to work in the field with no signal.</p>
+      <p><strong>Eye safety:</strong> Never look at the Sun with the naked eye, or through binoculars, a camera, or a telescope, without a certified solar filter. Use ISO&nbsp;12312-2 eclipse glasses or shade&nbsp;14 welding glass, except during totality itself.</p>
+      <p>&copy;&nbsp;2026 1iTurtle LLC. Free software under the GNU AGPL v3. This app is for fun only. Though I worked hard to make it accurate, there is no guarantee I got everything right. Check other sources before planning adventures. Tuned to Chrome + iOS and never tested on Android — if you have any suggestions or find any bugs, <a href="mailto:app@followtheshadow.com">drop me a line</a> — <strong><em>and don't stare at the sun!</em></strong></p>
+    </div>
+    <div class="backtotop"><a href="#top">↑ back to top</a></div>
+  </section>
+  <p class="back-to-app"><a class="app-link" href="./">&larr; Back to the app</a></p>
+</div>
+<script>
+/* LINKS BACK INTO THE APP — "Back to the app" and the eclipse links in About.
+   Opened from the app's Instructions (window.open, so this window keeps its
+   opener), the manual steers the app's own window to the eclipse and brings it
+   forward, and STAYS OPEN, so you can come back to it; the app's manual link
+   then returns to this same tab instead of opening another. Opened any other way —
+   the installed app (which opens the manual in its own window, having no tabs),
+   a bookmark, a direct visit — it navigates this window to the app instead. */
+(function () {
+  function toApp(hash) {
+    var o = null;
+    try { if (window.opener && !window.opener.closed && window.opener.location.href) o = window.opener; }
+    catch (e) { o = null; }                   /* another origin: cannot be steered */
+    if (o) {
+      try {
+        if (hash && o.location.hash !== hash) o.location.hash = hash;
+        /* o.focus() alone updated the app but did not switch to its tab (user,
+           2026-12-28): browsers let a page raise a tab by NAME, on a click, not
+           its opener. An empty address leaves the app as it is. */
+        if (!o.name) o.name = 'ftsapp' + Date.now();
+        var w = window.open('', o.name);
+        if (w && w !== o) w.close();            /* not found: never leave a blank tab */
+        o.focus();
+        return;
+      } catch (e) {}
+    }
+    location.href = './' + (hash || '');
+  }
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('a.app-link');
+    if (!a) return;
+    ev.preventDefault();
+    var h = a.getAttribute('href'), k = h.indexOf('#');
+    toApp(k >= 0 ? h.slice(k) : '');
+  });
+})();
+</script>
+</body>
+</html>

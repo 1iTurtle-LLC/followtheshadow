@@ -1,0 +1,18 @@
+.DS_Store
+*.pyc
+__pycache__/
+data/basemap/relief_tiles/
+vestigial/
+data/cloud/*.npz
+data build tools/_cloud_cache/
+vendor/cesium-1.121/
+node_modules/
+reference kmz/
+.nova/
+followtheshadow-log-*.json
+shadowchaser-log-*.json
+php/.htwarmtoken
+
+# private working notes
+HANDOFF.md
+TODO.md
