@@ -237,8 +237,22 @@ var Countries = (function () {
     return 'Partial';
   }
 
+  /* Where to point the map for a country: [lon, lat] of its label on the globe,
+     which sits on its main landmass (not a mean of far-flung islands). Null until
+     the outlines are in. */
+  function countryCenter(name) {
+    var gj = (typeof basemapData !== 'undefined' && basemapData) ? basemapData.countries : null;
+    var fs = (gj && gj.features) || [], k = String(name || '').toLowerCase();
+    for (var i = 0; i < fs.length; i++) {
+      var p = fs[i].properties;
+      if (p && p.label && p.names && p.names.indexOf(k) >= 0) return p.label;
+    }
+    return null;
+  }
+
   return {
     load: load,
+    countryCenter: countryCenter,
     ready: ready,
     lookupCountry: lookupCountry,
     countryOsc: countryOsc,

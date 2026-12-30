@@ -1517,7 +1517,7 @@ function updateMapState() {
 
     /* CAMERA. A new eclipse re-centres the view and keeps the zoom (user,
        2026-12-26; it used to go back out to the resting zoom every time), centred on the pinned location if there is one,
-       otherwise on the eclipse itself (greatest-eclipse point, or the path's mean
+       then on a country named in the search, otherwise on the eclipse itself (greatest-eclipse point, or the path's mean
        position for partials, longitudes unwrapped around the first point so an
        antimeridian-crossing path averages to the correct side).
 
@@ -1548,8 +1548,16 @@ function updateMapState() {
          sets a pin before the path is ready, and the camera used to open on
          that. Every later eclipse change still centres on the pin. */
       var pin = updateMapState._loaded ? parseCoords() : null;
+      /* A COUNTRY in the search counts as a place too (user, 2026-12-29: "luxembourg
+         total", then 1999, went to the eclipse's own midpoint). It centres the map
+         only; no pin, since a country's middle is not a spot anyone chose and its
+         times and duration would mislead. */
+      var land = (updateMapState._loaded && !pin && currentFilter && currentFilter.country
+                  && typeof Countries !== 'undefined') ? Countries.countryCenter(currentFilter.country) : null;
       if (pin) {
         ctr = [pin.lon, pin.lat];
+      } else if (land) {
+        ctr = [land[0], land[1]];
       } else if (ep.ge && ep.ge[0] != null) {
         ctr = [ep.ge[0], ep.ge[1]];
       } else {
