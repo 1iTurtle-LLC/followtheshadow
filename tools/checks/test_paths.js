@@ -140,6 +140,28 @@ function page(opts) {
   ok('recomputed', w3.computeCalls === 1, w3.computeCalls);
   ok('old version\'s entry deleted', ![...store.keys()].some(k => k.endsWith('|' + w.PathGen.VERSION)), JSON.stringify([...store.keys()]));
 
+  console.log('8. ready-made paths on the server (data/paths, tools/make_paths.js)');
+  const src = fs.readFileSync(R + 'js/paths.js', 'utf8');
+  const [lo, hi] = src.match(/PATH_STORED = \[(\d+), (\d+)\]/).slice(1).map(Number);
+  const file = c => { try { return JSON.parse(fs.readFileSync(R + 'data/paths/' + c + '.json', 'utf8')); } catch (e) { return null; } };
+  const cur = page().PathGen, missing = [];
+  for (let c = lo; c <= hi; c++) { const d = file(c); if (!d || d.v !== cur.VERSION || d.cat !== c) missing.push(c); }
+  ok('every file is there, from this engine version', !missing.length, missing.join());
+  const rec = RECS.find(r => Math.round(r.cat_no) === lo), fresh = () => JSON.parse(JSON.stringify(rec));
+  ok('a file holds exactly what the engine computes', JSON.stringify(file(lo).path) === JSON.stringify(cur.eclipse_path(fresh()))
+     && JSON.stringify(file(lo).mag) === JSON.stringify(cur.eclipse_magnitude_curves(fresh())));
+  const ENTRY = { cat_no: lo, _chunk: CHUNK }, want = JSON.stringify(file(lo).path);
+  const served = async (reply, computes, name) => {
+    const q = page(); q.DATA_BASE = 'data'; q.fetch = reply;
+    const got = await q.loadPath(ENTRY);
+    ok(name, JSON.stringify(got) === want && q.computeCalls === computes, q.computeCalls);
+  };
+  const reply = d => () => Promise.resolve({ ok: true, json: () => Promise.resolve(d) });
+  await served(reply(file(lo)), 0, 'the file is used, nothing is computed');
+  await served(reply(Object.assign(file(lo), { v: 'old' })), 1, 'another version: computed instead');
+  await served(() => Promise.resolve({ ok: false }), 1, 'file missing: computed instead');
+  await served(() => Promise.reject(new Error('offline')), 1, 'no connection: computed instead');
+
   console.log(fails ? `\n${fails} FAILURE(S)` : '\nALL PASS');
   process.exit(fails ? 1 : 0);
 })();

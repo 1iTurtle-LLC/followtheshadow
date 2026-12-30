@@ -169,6 +169,31 @@ function _pathBusy(d) {
   else if (typeof _mapStatusTransient !== 'undefined' && _mapStatusTransient === PATH_BUSY_MSG) setMapStatus(null);
 }
 
+/* ── paths ready-made on the server ───────────────────────────────────────
+   The eclipses of 2027-2032 (catalogue 9567-9580) also sit on the server, already
+   computed, so a first visit does not wait for its default path to be calculated
+   (user, 2026-12-30: 4 of the first 5.4 s, measured). Made by tools/make_paths.js
+   from the same engine; a file from another engine version is ignored. No file, no
+   connection or a slow one: null, and the path is computed as always. */
+var PATH_STORED = [9567, 9580], PATH_STORED_WAIT = 8000;
+function _pathStored(entry) {
+  var cat = Math.round(entry.cat_no);
+  if (cat < PATH_STORED[0] || cat > PATH_STORED[1] || typeof fetch !== 'function') return Promise.resolve(null);
+  return new Promise(function (resolve) {
+    var t = setTimeout(function () { resolve(null); }, PATH_STORED_WAIT);
+    fetch(DATA_BASE + '/paths/' + cat + '.json?v=' + BUILD).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (d) {
+      clearTimeout(t);
+      if (!d || d.v !== PathGen.VERSION || d.cat !== cat || !d.path) { resolve(null); return; }
+      var k = _pathKey(entry);
+      _pathPut(k, d.path);
+      if (d.mag) { _magMem['mag:' + k] = d.mag; _pathPut('mag:' + k, d.mag); }
+      resolve(d.path);
+    }).catch(function () { clearTimeout(t); resolve(null); });
+  });
+}
+
 /* ── public ──────────────────────────────────────────────────────────────── */
 function loadPath(entry, quiet) {
   if (!entry || entry.cat_no == null || !entry._chunk || typeof PathGen === 'undefined') return Promise.resolve(null);
@@ -182,6 +207,8 @@ function loadPath(entry, quiet) {
   if (pend && (quiet || !pend.quiet)) return pend.p;
   var shown = false, me = { quiet: !!quiet };
   var p = _pathGet(k).then(function (hit) {
+    return hit || _pathStored(entry);
+  }).then(function (hit) {
     if (hit) return hit;
     if (!quiet) { shown = true; _pathBusy(+1); }
     return loadChunk(entry._chunk).then(function (recs) {

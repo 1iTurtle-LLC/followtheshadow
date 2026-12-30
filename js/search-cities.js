@@ -56,7 +56,7 @@ function _buildCityIndex() {
   if (typeof basemapData === 'undefined' || !basemapData || !basemapData.cities) {
     return null;
   }
-  var idx = {};
+  var idx = Object.create(null);   /* no built-in keys: typing "constructor" found one (2026-12-30) */
   var feats = basemapData.cities.features || [];
   for (var i = 0; i < feats.length; i++) {
     var f = feats[i];

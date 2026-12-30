@@ -117,7 +117,7 @@ var Countries = (function () {
 
   function _fromGeoJson(gj) {
     if (!gj || !gj.features) return false;
-    var alias = {}, names = [];
+    var alias = Object.create(null), names = [];
     gj.features.forEach(function (f, i) {
       var ns = (f.properties && f.properties.names) || [];
       names[i] = ns[0] || '?';

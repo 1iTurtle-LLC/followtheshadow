@@ -249,7 +249,8 @@ function readHash() {
     var eq = part.indexOf('=');
     if (eq < 0) return;
     var k = part.slice(0, eq);
-    var v = decodeURIComponent(part.slice(eq + 1));
+    var v = part.slice(eq + 1);
+    try { v = decodeURIComponent(v); } catch (e) { /* a damaged link (a stray %): use it as it is */ }
     if (k === 'e')  out.catNo = parseInt(v, 10);
     if (k === 'q')  out.q     = v;
     if (k === 'tz') out.tz    = v;
