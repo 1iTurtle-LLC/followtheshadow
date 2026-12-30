@@ -214,6 +214,10 @@ function selectEclipse(y, m, d) {
     if (e.year===y && e.month===m && e.day===d) { found = e; break; }
   }
   if (!found) return;
+  /* A different eclipse starts with a clean map: every overlay goes off (user,
+     2026-12-30). Before the selection changes, so none redraws for the new one.
+     Tapping the eclipse already chosen leaves them alone. */
+  if (found !== selectedEntry && window.overlaysOffExcept) window.overlaysOffExcept(null);
   selectedEntry = found;
   _currentRec   = null;             /* invalidate old eclipse's Besselian rec */
   updateHeaderSelection();
