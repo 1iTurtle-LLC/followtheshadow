@@ -84,8 +84,8 @@
        would replace the tiny silhouette. Version-stamped because sw.js is
        cache-first with ignoreSearch. (The 512 link used to name
        icons/mark-dark-512.png, which never existed.) -->
-  <link rel="icon" href="icons/favicon.ico?v=2026-12-30ace" sizes="16x16 32x32 48x48">
-  <link rel="icon" type="image/png" href="icons/favicon-512.png?v=2026-12-30ace" sizes="512x512">
+  <link rel="icon" href="icons/favicon.ico?v=2026-12-30acf" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" href="icons/favicon-512.png?v=2026-12-30acf" sizes="512x512">
   <!-- Launch images. iOS ignores any apple-touch-startup-image whose pixel
        size does not match the device exactly, hence one tag per device per
        orientation. Files are in icons/splash/ — see the README there.
@@ -167,7 +167,7 @@
   </script>
     <script src="./js/tz_lookup.js"></script>
 
-  <link rel="stylesheet" href="css/app.css?v=2026-12-30ace">
+  <link rel="stylesheet" href="css/app.css?v=2026-12-30acf">
 </head>
 <body>
 
@@ -559,7 +559,7 @@
           <p class="about-sec">Map overlays</p>
           <p>The map&rsquo;s overlay buttons (top left) add <strong>duration bands</strong>, cloud info, terrain shadows, and a <strong>favorability</strong> graph.</p>
           <p class="about-sub">Duration</p>
-          <p>The <svg class="inline-icon" viewBox="2 2 20 20" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V9.5M10 3.5h4M12 3.5v3M17.6 7.2l1.2-1.2"/></svg> button paints the central path in stripes of equal duration, with the length written along the band edges. The spacing follows the zoom: about a minute at world view, then 30, 10 and 5 seconds, down to 1 second at town scale. Durations assume a smooth lunar edge; the Moon&rsquo;s real mountains and valleys can move them by a second or two.</p>
+          <p>The <svg class="inline-icon" viewBox="2 2 20 20" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V9.5M10 3.5h4M12 3.5v3M17.6 7.2l1.2-1.2"/></svg> button paints the central path in stripes of equal duration, with the length written along the band edges. The spacing follows the zoom: about a minute at world view, then 30, 10 and 5 seconds, down to 1 second at town scale. Durations assume a smooth lunar edge; the Moon&rsquo;s real mountains and valleys usually shift them, and the start and end of totality or annularity, by a few seconds, and by more near the edge of the path. Judge by the Sun, not the clock.</p>
 
           <p class="about-sub">Cloud</p>
           <p>The <svg class="inline-icon" viewBox="1 4 22 15" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878"/></svg> button drapes cloud maps over the globe, in two ways:</p>
@@ -656,18 +656,18 @@
 
 
 <!-- search-parser.js provides parseSearch(), applyFilter(), filterToString() -->
-<script src="js/search-countries.js?v=2026-12-30ace"></script>
-<script src="js/search-parser.js?v=2026-12-30ace"></script>
+<script src="js/search-countries.js?v=2026-12-30acf"></script>
+<script src="js/search-parser.js?v=2026-12-30acf"></script>
 
 <!-- eclipse.js provides computeEclipse(), fundamentalArgs(), sunAltAz(), findMaximum() -->
-<script src="js/eclipse.js?v=2026-12-30ace"></script>
+<script src="js/eclipse.js?v=2026-12-30acf"></script>
 
 <!-- starmap.js provides Starmap.skyAt() — planets and bright stars for the Sky Tracker's
      totality view. Optional: details.js degrades to the plain track without it. -->
-<script src="js/starmap.js?v=2026-12-30ace"></script>
+<script src="js/starmap.js?v=2026-12-30acf"></script>
 
 <!-- starmap-ui.js draws the sun-track diagram (rendering only). -->
-<script src="js/starmap-ui.js?v=2026-12-30ace"></script>
+<script src="js/starmap-ui.js?v=2026-12-30acf"></script>
 
 <!-- ── App configuration ──────────────────────────────────────────────────
      Single source of truth for BUILD. The <meta> and build stamp auto-populate from it.
@@ -776,13 +776,13 @@ window.scFlagFreshDetails = function () {
 };
 
 var DATA_BASE = './data';
-var BUILD     = '2026-12-30ace';   /* ← THE single source. Everything below follows it. */
+var BUILD     = '2026-12-30acf';   /* ← THE single source. Everything below follows it. */
 
 /* Propagate BUILD so it never has to be typed twice. The <meta name="build"> and
    every element with [data-build-stamp] are filled from this one constant, so a
    build bump means editing this line alone. (The ?v= on the external script
    tags still cache-bust independently, but under the service worker the cache
-   name — keyed to BUILD via sw.js?v=2026-12-30ace — already busts them on every bump.) */
+   name — keyed to BUILD via sw.js?v=2026-12-30acf — already busts them on every bump.) */
 (function () {
   var m = document.querySelector('meta[name="build"]');
   if (m) m.content = BUILD;
@@ -821,31 +821,31 @@ if ('serviceWorker' in navigator) {
   addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=' + BUILD, { updateViaCache: 'none' }));
 }
 </script>
-<script src="js/format.js?v=2026-12-30ace"></script>
-<script src="js/state.js?v=2026-12-30ace"></script>
-  <script src="js/pathgen.js?v=2026-12-30ace"></script>
-  <script src="js/paths.js?v=2026-12-30ace"></script>
-<script src="js/search-cities.js?v=2026-12-30ace"></script>
-<script src="js/tabs.js?v=2026-12-30ace"></script>
-<script src="js/search-ui.js?v=2026-12-30ace"></script>
-<script src="js/search-list.js?v=2026-12-30ace"></script>
-<script src="js/historic.js?v=2026-12-30ace"></script>
-<script src="js/local.js?v=2026-12-30ace"></script>
-<script src="js/details.js?v=2026-12-30ace"></script>
-<script src="js/url.js?v=2026-12-30ace"></script>
-<script src="js/map.js?v=2026-12-30ace"></script>
-<script src="js/shadow-layer.js?v=2026-12-30ace"></script>
-<script src="js/shadow-ui.js?v=2026-12-30ace"></script>
-<script src="js/cloud-average.js?v=2026-12-30ace"></script>
-<script src="js/cloud-photo.js?v=2026-12-30ace"></script>
-<script src="js/cloud-ui.js?v=2026-12-30ace"></script>
-<script src="js/favorability.js?v=2026-12-30ace"></script>
-<script src="js/favorability-ui.js?v=2026-12-30ace"></script>
-<script src="js/duration-ui.js?v=2026-12-30ace"></script>
-<script src="js/tshirt.js?v=2026-12-30ace"></script>
-<script src="js/userlog.js?v=2026-12-30ace"></script>
-<script src="js/share.js?v=2026-12-30ace"></script>
-<script src="js/kmz.js?v=2026-12-30ace"></script>
-<script src="js/init.js?v=2026-12-30ace"></script>
+<script src="js/format.js?v=2026-12-30acf"></script>
+<script src="js/state.js?v=2026-12-30acf"></script>
+  <script src="js/pathgen.js?v=2026-12-30acf"></script>
+  <script src="js/paths.js?v=2026-12-30acf"></script>
+<script src="js/search-cities.js?v=2026-12-30acf"></script>
+<script src="js/tabs.js?v=2026-12-30acf"></script>
+<script src="js/search-ui.js?v=2026-12-30acf"></script>
+<script src="js/search-list.js?v=2026-12-30acf"></script>
+<script src="js/historic.js?v=2026-12-30acf"></script>
+<script src="js/local.js?v=2026-12-30acf"></script>
+<script src="js/details.js?v=2026-12-30acf"></script>
+<script src="js/url.js?v=2026-12-30acf"></script>
+<script src="js/map.js?v=2026-12-30acf"></script>
+<script src="js/shadow-layer.js?v=2026-12-30acf"></script>
+<script src="js/shadow-ui.js?v=2026-12-30acf"></script>
+<script src="js/cloud-average.js?v=2026-12-30acf"></script>
+<script src="js/cloud-photo.js?v=2026-12-30acf"></script>
+<script src="js/cloud-ui.js?v=2026-12-30acf"></script>
+<script src="js/favorability.js?v=2026-12-30acf"></script>
+<script src="js/favorability-ui.js?v=2026-12-30acf"></script>
+<script src="js/duration-ui.js?v=2026-12-30acf"></script>
+<script src="js/tshirt.js?v=2026-12-30acf"></script>
+<script src="js/userlog.js?v=2026-12-30acf"></script>
+<script src="js/share.js?v=2026-12-30acf"></script>
+<script src="js/kmz.js?v=2026-12-30acf"></script>
+<script src="js/init.js?v=2026-12-30acf"></script>
 </body>
 </html>
