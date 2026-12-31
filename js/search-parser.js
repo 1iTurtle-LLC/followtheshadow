@@ -224,6 +224,18 @@
     return false;
   }
 
+  /* Not countries in the data, so no search of their own, but people write them
+     after a city: "edinburgh scotland" (user, 2026-12-30). */
+  var UK_NATIONS = /^(?:scotland|england|wales|northern ireland)$/i;
+
+  /* "in spain", "the usa": a small word to skip. Asked only once it has been tried
+     with the words after it ("the hague"). "in" is also India's code, and stays so
+     when nothing follows it, unless the search said "eclipse" ("eclipse in 2026"). */
+  function _smallWord(words, i, saidEclipse) {
+    var w = words[i].toLowerCase(), next = words[i + 1];
+    return w === 'the' || (w === 'in' && (next ? next !== 'country' : saidEclipse));
+  }
+
   function parseSearch(str) {
     var now = new Date();
     var filter = {
@@ -251,6 +263,16 @@
       if (c) { filter.coords = c; return ' '; }
       return match;
     });
+
+    /* 1a. "2026-08-12" is a date. It used to read as the years 8 to 2026.
+       Not after a minus: "-1610-12-25" is left as it was. */
+    s = s.replace(/(^|[^\d.-])(\d{4})-(\d{1,2})-(\d{1,2})(?![\d.-])/g, function (m, pre, y, mo, d) {
+      if (mo < 1 || mo > 12 || d < 1 || d > 31) return m;
+      return pre + y + ' ' + ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'][mo - 1] + ' ' + (+d);
+    });
+
+    /* "next eclipse" = today onward, soonest first */
+    s = s.replace(/\bnext\b/gi, 'today+');
 
     /* 1b. A minus year is a BCE year: "-2000" = 2000 BCE (user, 2026-09-30).
        Rewritten here as "2000bce" so every rule below takes it through the one
@@ -495,7 +517,16 @@
     }
 
     /* 10. Remaining → freetext */
-    filter.text = s.replace(/\s+/g, ' ').trim();
+    /* Commas only separate ("montcaret, france", "aug 12, 2026"): dropped from
+       the text, but kept in rawWords, since one city has them in its own name
+       ("Mianzhu, Deyang, Sichuan"). Coordinates in brackets are already out. */
+    var rawWords = s.replace(/\s*,\s*/g, ', ').trim().split(/\s+/)
+                    .filter(function (w) { return w && w !== ','; });
+    /* Every search here is for solar eclipses, so the words add nothing. */
+    var nWords = rawWords.length;
+    rawWords = rawWords.filter(function (w) { return !/^(?:solar|eclipses?),?$/i.test(w); });
+    var saidEclipse = rawWords.length < nWords;
+    filter.text = rawWords.join(' ').replace(/,/g, '');
 
     /* 11. City lookup — if no explicit coords, walk the freetext tokens
        and try resolving them as a city name. Tries longest combinations
@@ -527,8 +558,10 @@
              america" matched as "united states" and left "of america" as free
              text, which matches nothing — zero results (user, 2026-10-01). */
           for (var n = Math.min(5, words.length - i); n >= 1 && !hit; n--) {
+            if (n === 1 && _smallWord(words, i, saidEclipse)) break;
             var phrase = words.slice(i, i + n).join(' ');
-            var c = (typeof lookupCity === 'function') ? lookupCity(phrase) : null;
+            var c = (typeof lookupCity === 'function')
+                  ? lookupCity(rawWords.slice(i, i + n).join(' ')) || lookupCity(phrase) : null;
             var k = (typeof lookupCountry === 'function') ? lookupCountry(phrase) : null;
             if (c && k && _countryWins(phrase, k)) {
               if (words[i + n] === 'city' || _startsWithCountry(words, i + n)) k = null;
@@ -547,6 +580,7 @@
               hit = k; i += n; break;
             }
           }
+          if (!hit && _smallWord(words, i, saidEclipse)) { i++; continue; }
           /* SECOND PASS — start-of-name matches, only once every exact name and
              every country has been tried at every width. The dataset holds full
              official names, so `new york` matches nothing exactly; without this
@@ -580,7 +614,8 @@
           if (filter.city && !filter.country && typeof lookupCountry === 'function') {
             var qn = 0;
             for (var qw = Math.min(5, words.length - i); qw >= 1 && !qn; qw--)
-              if (lookupCountry(words.slice(i, i + qw).join(' '))) qn = qw;
+              if (lookupCountry(words.slice(i, i + qw).join(' '))
+                  || UK_NATIONS.test(words.slice(i, i + qw).join(' '))) qn = qw;
             if (qn) {
               filter.cityQualifier = words.slice(i, i + qn).join(' ');
               i += qn;

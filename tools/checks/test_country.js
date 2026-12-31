@@ -174,11 +174,27 @@ ok('and "mexico" reaches the COUNTRY, since no city is called that',
 });
 [['armenia colombia', 'Armenia'], ['panama city', 'Panam\u00e1'], ['luxembourg city', 'Luxembourg'],
  ['jamaica usa', 'Jamaica'], ['van', 'Van'], ['bo', 'Bo'], ['monaco', 'Monaco'], ['hong kong', 'Hong Kong'],
- ['hanimadhoo', 'Hanimaadhoo'], ['hanimaadhoo', 'Hanimaadhoo']].forEach(function (t) {
+ ['hanimadhoo', 'Hanimaadhoo'], ['hanimaadhoo', 'Hanimaadhoo'],
+ ['montcaret', 'Montcaret'], ['montcaret france', 'Montcaret'], ['ullapool', 'Ullapool'], ['ullapool scotland', 'Ullapool'],
+ /* commas, and the UK's nations after a city (2026-12-30) */
+ ['montcaret, france', 'Montcaret'], ['paris,france', 'Paris'], ['new york, usa', 'New York City'],
+ ['edinburgh scotland', 'Edinburgh'], ['edinburgh, scotland, uk', 'Edinburgh'], ['london, england', 'London'],
+ ['cardiff wales', 'Cardiff'], ['belfast, northern ireland', 'Belfast'],
+ ['mianzhu, deyang, sichuan', 'Mianzhu, Deyang, Sichuan']].forEach(function (t) {
   var f = parseSearch(t[0] + ' total'), g = parseSearch(filterToString(f));
   ok('"' + t[0] + '" is the city', f.city === t[1] && !f.country && !f.text, 'city=' + f.city + ' country=' + f.country + ' text=' + f.text);
   ok('   and it round-trips', g.city === t[1] && !g.country && !g.text, filterToString(f));
 });
+/* "eclipse", "next", small words and 2026-08-12 (2026-12-30): each reads as the plain form */
+[['eclipse 2026', '2026'], ['total solar eclipse', 'total'], ['next eclipse', 'today+'], ['next total eclipse', 'today+ total'],
+ ['eclipse in 2026', '2026'], ['2026 in spain', '2026 spain'], ['eclipse in the usa', 'usa'], ['total in india', 'total india'],
+ ['in total', 'india total'], ['the netherlands', 'netherlands'], ['2026-08-12', '2026 aug 12'], ['1999-8-11 paris', '1999 aug 11 paris'],
+ ['eclipse (44.86, 0.06)', '(44.86, 0.06)']].forEach(function (t) {
+  var a = filterToString(parseSearch(t[0])), b = filterToString(parseSearch(t[1]));
+  ok('"' + t[0] + '" reads as "' + t[1] + '"', a === b && a, a + ' / ' + b);
+});
+ok('"the hague" is still the city', parseSearch('the hague').city === 'The Hague');
+ok('"2026-2030" is still a range', parseSearch('2026-2030').years.max === 2030 && !parseSearch('2026-2030').months);
 var fc = parseSearch('singapore country total');
 ok('"mexico country" forces the country', !!fc.country && !fc.city,
    'city=' + fc.city + ' country=' + fc.country);
