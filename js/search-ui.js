@@ -69,6 +69,7 @@ function onSearchChanged(skipCompute) {
 
   /* Coords just removed — clear all location-specific state */
   if (hadCoords && !hasCoords) {
+    _scanGen++;   /* drop a scan still running, or it lands late and takes over the list */
     locationResults = null;
     _lookedUpAlt    = null;
     document.getElementById('pill-loc').style.display = 'none';

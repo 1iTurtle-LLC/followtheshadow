@@ -156,6 +156,7 @@ function setMapStatus(msg, isErr) {
 /* ── Location scan ───────────────────────────────────────────────────── */
 
 function clearLocationFilter() {
+  _scanGen++;   /* and any scan still running for it */
   locationResults = null;
   _lookedUpAlt    = null;
   /* Strip coords from the search field so the filter matches that state */
@@ -198,7 +199,14 @@ function scanLocation() {
   var alt = _lookedUpAlt || 0;
   var cacheKey = lat.toFixed(1) + ',' + lon.toFixed(1) + ',' + Math.round(alt/100);
 
+  /* A newer scan supersedes this one: two calls in a row (a link load fires
+     both the hash restore and the search debounce) used to run two full scans
+     side by side, each competing for the same main thread. Counted before the
+     cache is tried: a place already scanned must also stop the one before it. */
+  var myGen = ++_scanGen;
+
   if (scanCache[cacheKey]) {
+    document.getElementById('scan-bar').style.display = 'none';
     locationResults = scanCache[cacheKey];
     document.getElementById('pill-loc').style.display = '';
     renderList();
@@ -214,10 +222,6 @@ function scanLocation() {
   var results = [], chunksDone = 0;
   var totalChunks = chunkKeys.length;
   scanCancelFlag  = false;
-  /* A newer scan supersedes this one: two calls in a row (a link load fires
-     both the hash restore and the search debounce) used to run two full scans
-     side by side, each competing for the same main thread. */
-  var myGen = ++_scanGen;
   var lonWest     = -lon;
 
   /* Date → index entry, built once.
