@@ -321,7 +321,52 @@ document.addEventListener('click', function (ev) {
    iOS Safari CANNOT — installation is only possible via the Share sheet, so there we
    show the manual steps rather than a button that would do nothing. */
 (function () {
-  var deferred = null;
+  var deferred = null, SEEN = 'sc_install_seen';
+  var ua = navigator.userAgent;
+  /* An iPad calls itself a Mac; only the touch screen gives it away. */
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+
+  /* THE CARD (user, 2026-12-31). Once per browser, on a touch screen narrower than
+     900px, a moment after the first eclipse is picked: by then the visitor knows what
+     the app is. Never in the installed app, nor inside another app's browser
+     (Instagram, Facebook...), which cannot install anything. "Seen" is stored when it
+     SHOWS, so ignoring it counts too; no storage = no card, or it would nag. */
+  window.offerInstall = function () {
+    if (document.documentElement.classList.contains('is-standalone')) return;
+    if (!matchMedia('(max-width: 899px) and (pointer: coarse)').matches) return;
+    if (/FBAN|FBAV|Instagram|Line\/|Snapchat|TikTok|musical_ly/i.test(ua)) return;
+    if (document.getElementById('install-card')) return;
+    try {
+      if (localStorage.getItem(SEEN)) return;
+      localStorage.setItem(SEEN, '1');
+    } catch (e) { return; }
+    setTimeout(function () {
+      var card = document.createElement('div');
+      card.id = 'install-card';
+      card.className = 'install-card';
+      card.setAttribute('role', 'region');
+      card.setAttribute('aria-label', 'Install this app');
+      card.innerHTML = '<strong>Better full-screen</strong>'
+        + '<p>Add this to your Home Screen to lose the browser bars and use it offline.</p>'
+        + (deferred ? '' : isIOS
+            ? '<p class="install-how">Tap Share (it may be under &bull;&bull;&bull;), then Add to Home Screen.</p>'
+            : '<p class="install-how">Open your browser menu, then Add to Home screen.</p>')
+        + '<div class="install-btns">'
+        + (deferred ? '<button type="button" class="install-go">Install</button>' : '')
+        + '<button type="button" class="install-ok">' + (deferred ? 'Not now' : 'Got it') + '</button></div>';
+      card.addEventListener('click', function (ev) {
+        if (!ev.target.closest('button')) return;
+        if (ev.target.closest('.install-go') && deferred) { deferred.prompt(); deferred = null; }
+        card.remove();
+      });
+      document.body.appendChild(card);
+    }, 2500);
+  };
+  window.addEventListener('appinstalled', function () {
+    var card = document.getElementById('install-card');
+    if (card) card.remove();
+  });
+
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferred = e;
@@ -331,7 +376,6 @@ document.addEventListener('click', function (ev) {
   link.addEventListener('click', function (ev) {
     ev.preventDefault();
     if (deferred) { deferred.prompt(); deferred = null; return; }
-    var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
     link.insertAdjacentHTML('afterend', isIOS
       ? '<span class="install-steps"> Tap the Share button, then <em>Add to Home Screen</em>.</span>'
       : '<span class="install-steps"> Open your browser menu and choose <em>Install app</em> / <em>Add to Home screen</em>.</span>');

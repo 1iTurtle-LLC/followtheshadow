@@ -2965,3 +2965,23 @@
     background: rgba(200,169,110,0.08);
   }
 }
+/* The once-only card (offerInstall, tabs.js). Under the sheets, over the map. */
+.install-card {
+  position: fixed; z-index: 60;
+  left: 0.75rem; right: 0.75rem; bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  max-width: 26rem; margin: 0 auto; padding: 0.9rem 1rem;
+  background: var(--bg3); color: var(--text);
+  border: 1px solid var(--gold-dim); border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.5);
+  font-size: 0.9rem; line-height: 1.45;
+}
+.install-card strong { color: var(--gold2); font-size: 1rem; }
+.install-card p { margin: 0.3rem 0 0; }
+.install-card .install-how { color: var(--gold2); }
+.install-btns { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 0.7rem; }
+.install-btns button {
+  min-height: 44px; padding: 0 1.1rem; font: inherit; cursor: pointer;
+  color: var(--gold2); background: transparent;
+  border: 1px solid var(--gold-dim); border-radius: 6px;
+}
+.install-btns .install-go { color: var(--bg); background: var(--gold); border-color: var(--gold); }
