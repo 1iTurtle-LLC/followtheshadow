@@ -228,7 +228,6 @@ function selectEclipse(y, m, d) {
      Desktop: stay where the user is; the map is always visible beside the list anyway. */
   if (!window.matchMedia('(min-width: 900px)').matches)
     switchTab(typeof _mapFailed !== 'undefined' && _mapFailed ? 'eclipse' : 'map');   /* no map on this browser: go to the details */
-  if (window.offerInstall) window.offerInstall();   /* phones, once (tabs.js) */
 }
 
 /* Pick the next upcoming total or annular eclipse from today's date.

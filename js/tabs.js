@@ -327,11 +327,20 @@ document.addEventListener('click', function (ev) {
   var isIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 
   /* THE CARD (user, 2026-12-31). Once per browser, on a touch screen narrower than
-     900px, a moment after the first eclipse is picked: by then the visitor knows what
-     the app is. Never in the installed app, nor inside another app's browser
+     900px, on the first visit, 2.5 s after the page has loaded. Never in the installed app, nor inside another app's browser
      (Instagram, Facebook...), which cannot install anything. "Seen" is stored when it
      SHOWS, so ignoring it counts too; no storage = no card, or it would nag. */
-  window.offerInstall = function () {
+  function fill(card) {
+    card.innerHTML = '<strong>Better full-screen</strong>'
+      + '<p>Add this to your Home Screen to lose the browser bars and use it offline.</p>'
+      + (deferred ? '' : isIOS
+          ? '<p class="install-how">Tap Share (it may be under &bull;&bull;&bull;), then Add to Home Screen.</p>'
+          : '<p class="install-how">Open your browser menu, then Add to Home screen.</p>')
+      + '<div class="install-btns">'
+      + (deferred ? '<button type="button" class="install-go">Install</button>' : '')
+      + '<button type="button" class="install-ok">' + (deferred ? 'Not now' : 'Got it') + '</button></div>';
+  }
+  function offerInstall() {
     if (document.documentElement.classList.contains('is-standalone')) return;
     if (!matchMedia('(max-width: 899px) and (pointer: coarse)').matches) return;
     if (/FBAN|FBAV|Instagram|Line\/|Snapchat|TikTok|musical_ly/i.test(ua)) return;
@@ -346,14 +355,7 @@ document.addEventListener('click', function (ev) {
       card.className = 'install-card';
       card.setAttribute('role', 'region');
       card.setAttribute('aria-label', 'Install this app');
-      card.innerHTML = '<strong>Better full-screen</strong>'
-        + '<p>Add this to your Home Screen to lose the browser bars and use it offline.</p>'
-        + (deferred ? '' : isIOS
-            ? '<p class="install-how">Tap Share (it may be under &bull;&bull;&bull;), then Add to Home Screen.</p>'
-            : '<p class="install-how">Open your browser menu, then Add to Home screen.</p>')
-        + '<div class="install-btns">'
-        + (deferred ? '<button type="button" class="install-go">Install</button>' : '')
-        + '<button type="button" class="install-ok">' + (deferred ? 'Not now' : 'Got it') + '</button></div>';
+      fill(card);
       card.addEventListener('click', function (ev) {
         if (!ev.target.closest('button')) return;
         if (ev.target.closest('.install-go') && deferred) { deferred.prompt(); deferred = null; }
@@ -361,7 +363,9 @@ document.addEventListener('click', function (ev) {
       });
       document.body.appendChild(card);
     }, 2500);
-  };
+  }
+  if (document.readyState === 'complete') offerInstall();
+  else window.addEventListener('load', offerInstall);
   window.addEventListener('appinstalled', function () {
     var card = document.getElementById('install-card');
     if (card) card.remove();
@@ -370,6 +374,9 @@ document.addEventListener('click', function (ev) {
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferred = e;
+    /* It can arrive after the card is up: swap the instructions for the button. */
+    var card = document.getElementById('install-card');
+    if (card) fill(card);
   });
   var link = document.getElementById('install-link');
   if (!link) return;
